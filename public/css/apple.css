@@ -225,3 +225,4 @@ html, body { background: #000; color: var(--text); font-family: var(--font); -we
 .fav-rows { margin-top: 4px; }
 .fav-empty, .fav-note { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
 .fav-empty { padding: 0 var(--gutter); }
+.fav-note a { color: #fff; text-decoration: underline; }

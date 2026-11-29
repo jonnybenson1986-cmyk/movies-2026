@@ -70,6 +70,48 @@ const EXTRA = {
   'mjh-nz.m3u': { mjh: true, noHeaders: true },
 };
 const HOME = 'au';   // this country's channels come only from the playlists marked home
+
+// ---- Pay TV Australia: the channels in Foxtel's lineup (its guide, i.mjh.nz/Foxtel/epg.xml) that their owners also
+// stream free, found in the lists above. Each one only from the addresses listed for it, best first: the networks'
+// own free streams (i.mjh.nz), the channel's own servers, and the licensed free services (Samsung TV Plus and co).
+// Foxtel's own channels (FOX8, Fox Sports, Showcase, Lifestyle...) have no free stream: the copies of them in public
+// lists are unlicensed, so they are never matched. SKY Racing 1 and 2 (526, 527) are the app's own built-in streams.
+const MJH = /^https:\/\/[ic]\.mjh\.nz\//, STVP_GB = /^https:\/\/jmp2\.uk\/stvp-GB/, STVP_US = /^https:\/\/jmp2\.uk\/stvp-US/;
+const FREE_SERVICE = /^https:\/\/(jmp2\.uk\/(stvp|plu|rok)-|[\w.-]+\.pluto\.tv\/|[\w.-]+\.tubi\.io\/|[\w.-]+\.samsung\.wurl\.(com|tv)\/)/;
+export const PAY_TV = [
+  // [Foxtel number, name pattern, allowed addresses (best first)]
+  [115, /^seinfeld$/i, [MJH]],
+  [134, /^nature time$/i, [FREE_SERVICE]],
+  [135, /^real crime$/i, [/^https:\/\/jmp2\.uk\/rok-/, FREE_SERVICE]],   // (Samsung's UK one refuses other countries)
+  [143, /^discovery turbo( tv)?$/i, [STVP_US, FREE_SERVICE]],
+  [150, /^csi( crime scene investigation)?$/i, [MJH]],
+  [176, /^tvsn$/i, [/^https:\/\/tvsnhlslive[\w-]*\.akamaized\.net\//]],
+  [182, /^good\.?$/i, [MJH]],
+  [528, /thoroughbred central/i, [MJH, /^https:\/\/skylivetab[\w-]*\.akamaized\.net\//]],
+  [529, /^racing\.?com$/i, [MJH, /^https:\/\/racingvic-i\.akamaized\.net\//]],
+  [600, /^news ?24$/i, [/^https:\/\/skynewsau-live[\w-]*\.akamaized\.net\//]],
+  [601, /^news ?24 weather$/i, [/^https:\/\/skynewsau-live[\w-]*\.akamaized\.net\//]],
+  [603, /^news ?24 world$/i, [/^https:\/\/skynewsau-live[\w-]*\.akamaized\.net\//]],
+  [604, /^sky news$/i, [STVP_GB, STVP_US]],
+  [606, /^bbc news$/i, [MJH, /^https:\/\/vs-hls-push-[\w.-]+\.(akamaized\.net|bbci\.co\.uk)\//]],
+  [609, /^cnn( international)?$/i, [STVP_GB]],
+  [613, /^nbc news now$/i, [STVP_US, /^https:\/\/[\w.-]+\.tubi\.io\//]],
+  [620, /^cnbc$/i, [STVP_GB]],
+  [621, /^bloomberg( tv| television)?$/i, [MJH, /^https:\/\/[\w.-]*bloomberg\.com\//]],
+  [651, /^al jazeera( english)?$/i, [MJH, /^https:\/\/live-hls-apps-aje-[\w.-]+\.getaj\.net\//]],
+  [653, /^cgtn$/i, [/^https:\/\/[\w.-]+\.cgtn\.com\//]],
+  [656, /^nhk world[- ]japan$/i, [/^https:\/\/[\w.-]+\.nhkworld\.jp\//]],
+  [658, /^gb news$/i, [/^https:\/\/[\w-]*samsungau[\w-]*\.amagi\.tv\//, STVP_GB]],
+];
+const payTv = new Map();   // Foxtel number -> best stream found so far { rank, meta, url, home }
+function considerPayTv(meta, url, home) {
+  const name = meta.name.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  for (const [no, re, hosts] of PAY_TV) {
+    if (!re.test(name)) continue;
+    const rank = hosts.findIndex(h => h.test(url));
+    if (rank >= 0 && !(payTv.get(no)?.rank <= rank)) payTv.set(no, { rank, meta, url, home });
+  }
+}
 // Country groups written as names (Plex), for playlists whose channel ids don't end in a country code
 const GROUP_CC = { australia: 'au', nz: 'nz', 'new zealand': 'nz', canada: 'ca', 'united kingdom': 'gb', uk: 'gb', mexico: 'mx', spain: 'es', france: 'fr', 'united states': 'us', usa: 'us' };
 const MJH_CC = { au: 'au', nz: 'nz', world: '' };
@@ -162,11 +204,23 @@ for (const file of m3us) {
       const m = /^#EXTVLCOPT:http-(user-agent|referrer)=(.*)$/.exec(l);
       if (m) meta[m[1] === 'referrer' ? 'rf' : 'ua'] = m[2];
     } else if (l && !l.startsWith('#') && meta) {
+      considerPayTv(meta, l, !!extra.home);
       const homeElsewhere = !extra.home && countryOf(meta) === HOME;   // Australia comes only from its own list
       if (!homeElsewhere && !/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(l)) add({ ...meta, url: l });   // YouTube pages aren't streams a player can open
       meta = null;
     }
   }
+}
+
+// Pay TV Australia: mark each chosen stream with its Foxtel number (adding the stream if the lists above left it out,
+// for example an Australian channel from outside the Australian list, which then doesn't count as Australian)
+for (const [no, { meta, url, home }] of [...payTv].sort((a, b) => a[0] - b[0])) {
+  let entry = channels.find(c => c.u === url || c.u === url.replace(/\.m3u8$/, ''));
+  if (!entry) {
+    add({ ...meta, url, cc: !home && countryOf(meta) === HOME ? '' : meta.cc, tvgId: !home && countryOf(meta) === HOME ? '' : meta.tvgId });
+    entry = channels.find(c => c.u === url);
+  }
+  if (entry) entry.fx = no;
 }
 
 // 2) VLC .xspf playlists fill in anything the M3U didn't have
@@ -191,4 +245,5 @@ for (const file of files.filter(f => f.endsWith('.xspf'))) {
 
 writeFileSync(join(root, 'public/data/channels.json'), JSON.stringify(channels));
 const counts = channels.reduce((a, c) => (a[c.c] = (a[c.c] || 0) + 1, a), {});
+console.log(`Pay TV Australia: ${channels.filter(c => c.fx).length} of Foxtel's channels with a free stream (+ SKY Racing 1 and 2 in the app):`, channels.filter(c => c.fx).sort((a, b) => a.fx - b.fx).map(c => `${c.fx} ${c.n}`).join(', '));
 console.log(`${channels.length} channels (${channels.filter(c => c.v).length} verified, ${channels.filter(c => c.nc).length} need a proxy, ${channels.filter(c => c.dd).length} dead)`, counts);

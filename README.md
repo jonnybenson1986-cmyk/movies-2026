@@ -135,6 +135,8 @@ Keep `streambox.jks` safe and never commit it. Apps signed with a different key 
 
 ## Updating channels
 
+**Pay TV Australia** (Live TV → 📡 Pay TV Australia): the channels in Foxtel's lineup (from Foxtel's guide at `i.mjh.nz/Foxtel/epg.xml`) that their owners also stream free, cross-referenced against all the lists above and kept in Foxtel's channel order, e.g. News24 (Sky News), CNN, BBC News, Al Jazeera, NHK World, SKY Racing and Racing.com. Each channel is only taken from the addresses allowed for it in `PAY_TV` (`scripts/build-channels.mjs`): the networks' own free streams, the channel's own servers, or Samsung TV Plus / Pluto / Roku / Tubi. Foxtel's own channels (FOX8, Fox Sports, Showcase, Lifestyle…) have no free stream; the copies of them in public lists are unlicensed and are never matched. The guide comes from the Australian guide plus `/api/paytv-guide` (`netlify/functions/paytv-guide.mjs`), which trims Samsung TV Plus's 14 MB guide to these channels.
+
 Every Netlify deploy runs `node scripts/build-channels.mjs --fetch`, which downloads the latest copy of every source (the `SOURCES` list at the top of the script: iptv-org, Free-TV, i.mjh.nz Australia & NZ, Samsung TV Plus, Pluto TV, Roku, Tubi; Australian channels from any source but i.mjh.nz/au/all are left out) and rebuilds `public/data/channels.json`. A source that can't be reached falls back to its copy in `playlists/`. To add another source, add a line to `SOURCES` (and to `EXTRA` if its groups are countries). The same stream listed by two sources is kept once. To rebuild locally, or after adding `.m3u` / `.xspf` files to `playlists/`:
 
 ```bash

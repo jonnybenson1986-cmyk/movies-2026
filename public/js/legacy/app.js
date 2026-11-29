@@ -1,4 +1,4 @@
-/* Generated from js/app.js (sha 0dfe38f9f8a9ff83) by scripts/build-legacy-js.mjs for older TV browsers. Do not edit. */
+/* Generated from js/app.js (sha 03ad8b35c1b330fa) by scripts/build-legacy-js.mjs for older TV browsers. Do not edit. */
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -19,8 +19,15 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         { name: 'SKY Racing 2', id: 'SKYR2', url: 'https://skylivetab-new.akamaized.net/hls/live/2038781/sky2/index.m3u8' },
     ];
     const QUICK_LINKS = [
+        { name: 'Foxtel', url: 'https://www.foxtel.com.au/', icon: '📺', note: 'Official paid TV service · sign in or subscribe' },
+        { name: 'Kayo Sports', url: 'https://kayosports.com.au/', icon: '🏉', note: 'Official live sports streaming · subscription' },
+        { name: 'BINGE', url: 'https://www.binge.com.au/', icon: '🎬', note: 'Official movies and series streaming · subscription' },
+        { name: 'Optus Sport', url: 'https://sport.optus.com.au/', icon: '⚽', note: 'Official sports streaming · subscription/eligible plans' },
+        { name: 'Stan Sport', url: 'https://www.stan.com.au/sport', icon: '🏆', note: 'Official sports add-on · subscription' },
+        { name: 'Paramount+', url: 'https://www.paramountplus.com/au/', icon: '🎞', note: 'Official movies and series streaming · subscription' },
+        { name: 'Fetch TV', url: 'https://www.fetchtv.com.au/', icon: '📡', note: 'Official TV and entertainment service' },
         { name: '7plus Live', url: 'https://7plus.com.au/live-tv?channel-id=Seven', icon: '📺', note: 'Free-to-air Seven Network' },
-        { name: 'iptv-org', url: 'https://github.com/iptv-org/iptv', icon: '🌍', note: 'Source of the channel list' },
+        { name: 'iptv-org', url: 'https://github.com/iptv-org/iptv', icon: '🌍', note: 'Open channel-list project' },
     ];
     // Cricket from the broadcasters that hold the rights in Australia (Sports page). Each opens in the service's own app
     // where it's installed, otherwise its website.
@@ -213,6 +220,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
             verified: !!raw.v, // manifest loaded with CORS when the build probed it
             noCors: !!raw.nc, // live, but its server sends no CORS header (browsers can't read it)
             dead: !!raw.dd, // manifest answered 404/410 when probed
+            payTv: raw.fx || 0, // its Foxtel channel number, for the channels in "Pay TV Australia"
         };
     }
     function parseM3U(text) {
@@ -266,7 +274,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
                 channels.push(it);
             });
             // Featured sports first so they lead the Sports row
-            add(SKY_RACING.map(s => ({ n: s.name, u: s.url, c: 'Sports', q: 'HD', s: 'SKY Racing', v: 1, t: s.id, cc: 'au' })), 'sky');
+            add(SKY_RACING.map((s, i) => ({ n: s.name, u: s.url, c: 'Sports', q: 'HD', s: 'SKY Racing', v: 1, t: s.id, cc: 'au', fx: 526 + i })), 'sky'); // Foxtel 526, 527
             try {
                 const res = yield fetch('/data/channels.json');
                 add(yield res.json(), 'xspf');
@@ -593,7 +601,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         }
         const ok = isPlayable(item);
         const nowOn = (_a = guideFor(item)) === null || _a === void 0 ? void 0 : _a.now;
-        const meta = nowOn ? `Now: ${nowOn.title}` : ([item.source, item.quality].filter(Boolean).join(' · ') || item.cat);
+        const meta = nowOn ? `Now: ${nowOn.title}` : ([item.payTv ? `Foxtel ${item.payTv}` : '', item.source, item.quality].filter(Boolean).join(' · ') || item.cat);
         return `<button class="card apple" data-key="${esc(item.key)}" aria-label="${esc(item.name)}">
       <span class="art" style="--tile:${tileColor(item.name)}">
         ${item.logo ? `<span class="plate">${logoImg(item.logo, 320, 180)}</span>` : ''}
@@ -686,12 +694,22 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         ${rowHTML('Music', byCat('Music').slice(0, ROW_LIMIT), '#live/Music')}
         ${rowHTML('Lifestyle', byCat('Lifestyle').slice(0, ROW_LIMIT), '#live/Lifestyle')}
         ${rowHTML('More Live TV', byCat('Entertainment').slice(0, ROW_LIMIT), '#live/Entertainment')}
-        ${rowHTML('Quick Links', QUICK_LINKS.map((l, i) => (Object.assign(Object.assign({}, l), { type: 'link', key: 'q:' + i }))))}
+        ${rowHTML('Official Streaming Services', QUICK_LINKS.map((l, i) => (Object.assign(Object.assign({}, l), { type: 'link', key: 'q:' + i }))))}
       </div>`;
             (_a = window.StreamBoxWatch) === null || _a === void 0 ? void 0 : _a.mountHub($('#watchHub'));
             // "Notify Me When Available": tell the person when a title they are waiting for has arrived on a service
             (_b = window.StreamBoxWatch) === null || _b === void 0 ? void 0 : _b.checkAlerts((text, href) => { alerts.push({ text, href }); showAlert(); });
         });
+    }
+    // Pay TV directory: official provider links only. StreamBox does not embed unauthorized paid-channel restreams.
+    const PAYTV_LINKS = QUICK_LINKS.filter(l => !['7plus Live', 'iptv-org'].includes(l.name));
+    function renderPayTV() {
+        view.innerHTML = `<div class="page">
+      <div class="page-head"><h1>Pay TV &amp; Streaming</h1><span class="count">Official services</span></div>
+      <p class="movie-note">Open a provider’s official app or website and sign in with your subscription. StreamBox links to the services; it does not include pirated or unauthorised Foxtel, Kayo or other paid-channel restream URLs.</p>
+      ${rowHTML('Australia · Pay TV &amp; Sports', PAYTV_LINKS.map((l, i) => (Object.assign(Object.assign({}, l), { type: 'link', key: 'paytv:' + i }))))}
+      <div class="chips"><a class="chip" href="#live">‹ Back to Live TV</a></div>
+    </div>`;
     }
     function renderLive(cat) {
         const all = visibleChannels();
@@ -707,7 +725,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         view.innerHTML = `<div class="page">
       <div class="page-head"><h1>Live TV</h1><span class="count">${list.length.toLocaleString()} channels${settings.showAll ? '' : ` · ${channels.filter(c => !c.isPlaylist && !c.dead && !isPlayable(c)).length.toLocaleString()} more need VLC or a proxy (Settings)`}</span>
         <button class="btn btn-more page-btn" data-act="vlcpl">Play this list in VLC</button></div>
-      <div class="chips"><a class="chip chip-accent" href="#countries">🌍 By country</a><a class="chip chip-accent" href="#guide">📅 TV Guide</a><a class="chip" href="#australia">Australia · ${window.StreamBoxAustralia.count} guide channels</a>${chips.map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#live/${encodeURIComponent(c)}">${esc(c)}${counts[c] ? ` · ${counts[c]}` : ''}</a>`).join('')}</div>
+      <div class="chips"><a class="chip chip-accent" href="#countries">🌍 By country</a><a class="chip chip-accent" href="#guide">📅 TV Guide</a><a class="chip chip-accent" href="#paytv">💳 Pay TV &amp; Restreams</a><a class="chip" href="#australia">Australia · ${window.StreamBoxAustralia.count} guide channels</a>${chips.map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#live/${encodeURIComponent(c)}">${esc(c)}${counts[c] ? ` · ${counts[c]}` : ''}</a>`).join('')}</div>
       <div id="gridMount"></div>
     </div>`;
         mountGrid($('#gridMount'), list);
@@ -733,7 +751,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         view.innerHTML = `<div class="page">
       <div class="page-head"><h1>Countries</h1><span class="count">${shown.filter(g => g.cc).length} countries · ${total.toLocaleString()} channels</span>
         <input class="country-filter" id="countryFilter" type="search" placeholder="Find a country…" autocomplete="off"></div>
-      <div class="chips"><a class="chip chip-accent" href="#favourites">★ Favourites · ${favourites().length}</a><a class="chip chip-accent" href="#live">📺 All channels</a><a class="chip chip-accent" href="#guide">📅 TV Guide · Australia</a><a class="chip ${active ? '' : 'active'}" href="#countries">All areas</a>${areas.map(a => {
+      <div class="chips"><a class="chip chip-accent" href="#favourites">★ Favourites · ${favourites().length}</a><a class="chip chip-accent" href="#paytv">📡 Pay TV Australia · ${payTvChannels().length}</a><a class="chip chip-accent" href="#live">📺 All channels</a><a class="chip chip-accent" href="#guide">📅 TV Guide · Australia</a><a class="chip ${active ? '' : 'active'}" href="#countries">All areas</a>${areas.map(a => {
             const n = groups.filter(g => g.area === a).reduce((m, g) => m + g.channels.length, 0);
             return `<a class="chip ${a === active ? 'active' : ''}" href="#countries/${encodeURIComponent(a)}">${esc(a)} · ${n.toLocaleString()}</a>`;
         }).join('')}</div>
@@ -790,6 +808,40 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     </div>`;
         mountGrid($('#gridMount'), sports.filter(c => c.source !== 'SKY Racing'));
     }
+    // ---------------------------------------------------------------- Pay TV Australia
+    // The channels in Foxtel's lineup that their owners also stream free (chosen when channels.json is built, see
+    // scripts/build-channels.mjs), in Foxtel's channel order. Foxtel's own channels aren't here: they have no free stream.
+    function payTvChannels() {
+        const seen = new Set();
+        return channels.filter(c => c.payTv && !c.isPlaylist && !(settings.hideBad && isBad(c)))
+            .sort((a, b) => a.payTv - b.payTv).filter(c => !seen.has(c.payTv) && seen.add(c.payTv));
+    }
+    // Guide: Australian networks' channels are in the Australian guide; the Samsung TV Plus ones (CNN, CNBC, Sky News...)
+    // come from /api/paytv-guide, which trims Samsung's 14 MB guide to just these. Loaded the first time it's needed.
+    let payTvGuide = null;
+    function loadPayTvGuide() {
+        const ids = payTvChannels().filter(c => c.source === 'Samsung TV Plus' && /^[A-Z]{2}[A-Z0-9]{6,16}$/.test(c.tvgId)).map(c => c.tvgId);
+        if (payTvGuide || !ids.length)
+            return payTvGuide;
+        payTvGuide = loadGuide('/api/paytv-guide?ids=' + ids.join(','))
+            .then(() => { patchGuide(); if (location.hash.startsWith('#paytv') && player.hidden)
+            route(); })
+            .catch(e => { console.warn('pay TV guide failed', e); payTvGuide = null; });
+        return payTvGuide;
+    }
+    function renderPayTV() {
+        const list = payTvChannels();
+        vlcList = { name: 'streambox-pay-tv-australia', items: list };
+        view.innerHTML = `<div class="page">
+      <div class="page-head"><h1>📡 Pay TV Australia</h1><span class="count">${list.length} channels</span>
+        <a class="btn btn-more page-btn" href="#countries">All countries</a>
+        ${list.length ? '<button class="btn btn-more" data-act="vlcpl" style="font-size:13px;padding:7px 14px">Play in VLC</button>' : ''}</div>
+      <p class="fav-note">Channels from Foxtel’s lineup, in Foxtel’s channel order, that their owners also stream free: news, SKY Racing and Racing.com, and more. Foxtel’s own channels (FOX8, Fox Sports, Showcase, Lifestyle and others) need a subscription: <a href="https://www.foxtel.com.au" target="_blank" rel="noopener">Foxtel</a>, <a href="https://kayosports.com.au" target="_blank" rel="noopener">Kayo</a> or <a href="https://binge.com.au" target="_blank" rel="noopener">BINGE</a>.</p>
+      <div id="gridMount"></div>
+    </div>`;
+        mountGrid($('#gridMount'), list);
+        loadPayTvGuide();
+    }
     function renderFavourites() {
         const list = favourites();
         vlcList = { name: 'streambox-favourites', items: list };
@@ -844,7 +896,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
             movy.cancel();
             const [name, ...rest] = decodeURIComponent(location.hash.slice(1) || 'home').split('/');
             const arg = rest.join('/');
-            const navName = name === 'country' || name === 'countries' || name === 'guide' || name === 'favourites' ? 'live' : name === 'classics' ? 'movies' : name; // Live TV opens the country list
+            const navName = name === 'country' || name === 'countries' || name === 'guide' || name === 'favourites' || name === 'paytv' ? 'live' : name === 'classics' ? 'movies' : name; // Live TV opens the country list
             document.querySelectorAll('[data-route]').forEach(a => a.classList.toggle('active', a.dataset.route === navName));
             yield Promise.all([channelsReady, movies.ready, window.StreamBoxAustralia.ready]);
             if (version !== routeVersion)
@@ -858,6 +910,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
                 case 'sports':
                     renderSports();
                     break;
+                case 'paytv':
+                    renderPayTV();
+                    break;
                 case 'australia':
                     window.StreamBoxAustralia.render(view, arg, { streams: channels.filter(c => !(settings.hideBad && isBad(c))), card: cardHTML });
                     break;
@@ -866,6 +921,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
                     break;
                 case 'favourites':
                     renderFavourites();
+                    break;
+                case 'paytv':
+                    renderPayTV();
                     break;
                 case 'guide':
                     renderGuide(arg);
@@ -1099,6 +1157,8 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
             renderPlayerSub();
             $('#playerLive').hidden = item.type !== 'live';
             syncPlayerFav();
+            if (item.payTv)
+                loadPayTvGuide();
             $('#playerPrev').hidden = $('#playerNext').hidden = item.type !== 'live' || currentList.length < 2;
             msg.innerHTML = '<div class="spinner"></div>';
             msg.hidden = false;
