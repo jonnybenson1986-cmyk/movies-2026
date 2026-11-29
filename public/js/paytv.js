@@ -67,6 +67,13 @@
       <div class="page-head"><h1>Pay TV &amp; Kayo</h1><span class="count">${count()} channels · ${providers().length} services</span></div>
       <p class="australia-note">Every Australian subscription channel StreamBox knows about: Foxtel’s channel numbers, the Kayo live channels (Fox Sports, ESPN, Main Event) and the beIN SPORTS channels that joined Kayo Premium in November 2026. These channels are encrypted and subscription-only, so each one links to the provider’s own app or website — sign in there with your subscription. StreamBox does not carry, and does not link to, unauthorised restreams of them.</p>
       <div class="paytv-providers">${providers().map(providerHTML).join('')}</div>
+      <section class="paytv-kodi" aria-labelledby="kayoKodiTitle">
+        <h2 id="kayoKodiTitle">Kayo Sports · Kodi Live TV setup</h2>
+        <p>Legacy Matt Huisman Kodi playlist and programme guide. These links are for Kodi with the Kayo Sports add-on and an authorised Kayo account; the playlist uses Kodi-specific pvr:// entries and cannot be played directly by StreamBox or a normal M3U player.</p>
+        <p><b>Playlist (M3U)</b><br><a href="http://i.mjh.nz/au/Kayo/kodi.m3u8" target="_blank" rel="noopener noreferrer">http://i.mjh.nz/au/Kayo/kodi.m3u8</a></p>
+        <p><b>Programme guide (EPG)</b><br><a href="http://i.mjh.nz/au/Kayo/epg.xml" target="_blank" rel="noopener noreferrer">http://i.mjh.nz/au/Kayo/epg.xml</a></p>
+        <p>In Kodi, install Matt Huisman’s Kayo Sports add-on and PVR IPTV Simple Client, then enter the playlist and EPG URLs in the client’s remote-path settings. A Kayo subscription is required.</p>
+      </section>
       <div class="chips">
         <a class="chip ${active || kayoOnly ? '' : 'active'}" href="#paytv">All · ${count()}</a>
         <a class="chip chip-accent ${kayoOnly ? 'active' : ''}" href="#paytv/kayo">🏉 Kayo · ${kayo}</a>
