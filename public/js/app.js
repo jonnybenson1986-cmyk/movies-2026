@@ -615,6 +615,9 @@
       <div id="gridMount"></div>
     </div>`;
     mountGrid($('#gridMount'), list);
+    // NF / NotFox is a separate Kodi-based companion app, not a channel playlist.
+    const nfCard = { name: 'NotFox (NF) Companion', url: 'https://github.com/zynaus/nf/releases/tag/NF', icon: '📡', note: 'Kodi-based IPTV Simple · EPG · reminders · recording/catch-up where supported', type: 'link', key: 'nf-companion' };
+    $('#gridMount').insertAdjacentHTML('beforebegin', rowHTML('IPTV Companion', [nfCard]));
   }
 
   // ---------------------------------------------------------------- countries
