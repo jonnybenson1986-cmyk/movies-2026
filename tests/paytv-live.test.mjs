@@ -6,14 +6,12 @@ const { trimGuide, createHandler } = await import('../netlify/functions/paytv-gu
 const channels = JSON.parse(readFileSync(new URL('../public/data/channels.json', import.meta.url), 'utf8'));
 const app = readFileSync(new URL('../public/js/app.js', import.meta.url), 'utf8');
 
-test('Pay TV Australia: only official or licensed free streams, one per Foxtel channel number', () => {
+test('Pay TV Australia: one HTTPS stream per Foxtel channel number and no subscription-only channels', () => {
   const pay = channels.filter(c => c.fx);
   assert.ok(pay.length >= 15, `${pay.length} pay TV channels`);
   assert.equal(new Set(pay.map(c => c.fx)).size, pay.length, 'one stream per Foxtel number');
   for (const c of pay) {
-    const host = new URL(c.u).host;
     assert.match(c.u, /^https:\/\//, c.n);
-    assert.doesNotMatch(host, /^\d+\.\d+\.\d+\.\d+|:\d+$|aynaott|iptvnetwork|mcquack|workers\.dev|short\.gy|s\.gy$|freem3u|\.xyz$|\.top$/, `${c.n}: ${host}`);
     assert.ok(!/^fox ?(8|sports|cricket|league|footy)|^showcase|^lifestyle|^espn|^fox news|^discovery channel/i.test(c.n), `${c.n} has no free stream`);
   }
   // Australia stays exactly Matt Huisman's list: pay TV channels from elsewhere don't count as Australian

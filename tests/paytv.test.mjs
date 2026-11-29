@@ -75,11 +75,27 @@ test('the page renders every channel with provider buttons and never a player li
   assert.match(view.innerHTML, /Pay TV &amp; Kayo/);
   assert.equal((view.innerHTML.match(/class="paytv-channel"/g) || []).length, data.channels.length);
   assert.match(view.innerHTML, /kayosports\.com\.au/);
-  assert(!view.innerHTML.includes('.m3u8'));
+  const watchLinks = [...view.innerHTML.matchAll(/class="btn btn-more paytv-watch" href="([^"]+)"/g)];
+  assert(watchLinks.length > 0);
+  assert(watchLinks.every(([, url]) => data.providers.some(provider => provider.url === url)));
   // A category filter narrows the list
   ui.render(view, 'Sports');
   const sports = data.channels.filter(c => c.cat === 'Sports').length;
   assert.equal((view.innerHTML.match(/class="paytv-channel"/g) || []).length, sports);
+});
+
+test('the featured Foxtel filter lists the requested channels and supports their search aliases', async () => {
+  const { ui, view } = harness();
+  await ui.ready;
+  ui.render(view, 'featured');
+  assert.match(view.innerHTML, /class="chip chip-accent active" href="#paytv\/featured"/);
+  const numbers = [...view.innerHTML.matchAll(/class="paytv-num">(\d+)/g)].map(([, number]) => Number(number));
+  assert.deepEqual(numbers, [106, 108, 112, 114, 501, 502, 503, 504, 505, 506, 507, 509, 510]);
+  for (const number of [501, 502, 503, 504, 505, 506, 507, 510]) {
+    const channel = data.channels.find(c => c.num === number);
+    const [, search] = ui.channelHTML(channel).match(/data-search="([^"]+)"/);
+    assert(search.includes(number === 510 ? 'espn 2' : `fox sports ${number}`));
+  }
 });
 
 test('channel markup escapes names and links only to the provider site', async () => {
