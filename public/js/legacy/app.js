@@ -1,4 +1,4 @@
-/* Generated from js/app.js (sha 0dfe38f9f8a9ff83) by scripts/build-legacy-js.mjs for older TV browsers. Do not edit. */
+/* Generated from js/app.js (sha 791cfde5be34712d) by scripts/build-legacy-js.mjs for older TV browsers. Do not edit. */
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -19,8 +19,15 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         { name: 'SKY Racing 2', id: 'SKYR2', url: 'https://skylivetab-new.akamaized.net/hls/live/2038781/sky2/index.m3u8' },
     ];
     const QUICK_LINKS = [
+        { name: 'Foxtel', url: 'https://www.foxtel.com.au/', icon: '📺', note: 'Official paid TV service · sign in or subscribe' },
+        { name: 'Kayo Sports', url: 'https://kayosports.com.au/', icon: '🏉', note: 'Official live sports streaming · subscription' },
+        { name: 'BINGE', url: 'https://www.binge.com.au/', icon: '🎬', note: 'Official movies and series streaming · subscription' },
+        { name: 'Optus Sport', url: 'https://sport.optus.com.au/', icon: '⚽', note: 'Official sports streaming · subscription/eligible plans' },
+        { name: 'Stan Sport', url: 'https://www.stan.com.au/sport', icon: '🏆', note: 'Official sports add-on · subscription' },
+        { name: 'Paramount+', url: 'https://www.paramountplus.com/au/', icon: '🎞', note: 'Official movies and series streaming · subscription' },
+        { name: 'Fetch TV', url: 'https://www.fetchtv.com.au/', icon: '📡', note: 'Official TV and entertainment service' },
         { name: '7plus Live', url: 'https://7plus.com.au/live-tv?channel-id=Seven', icon: '📺', note: 'Free-to-air Seven Network' },
-        { name: 'iptv-org', url: 'https://github.com/iptv-org/iptv', icon: '🌍', note: 'Source of the channel list' },
+        { name: 'iptv-org', url: 'https://github.com/iptv-org/iptv', icon: '🌍', note: 'Open channel-list project' },
     ];
     // Cricket from the broadcasters that hold the rights in Australia (Sports page). Each opens in the service's own app
     // where it's installed, otherwise its website.
@@ -686,12 +693,27 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         ${rowHTML('Music', byCat('Music').slice(0, ROW_LIMIT), '#live/Music')}
         ${rowHTML('Lifestyle', byCat('Lifestyle').slice(0, ROW_LIMIT), '#live/Lifestyle')}
         ${rowHTML('More Live TV', byCat('Entertainment').slice(0, ROW_LIMIT), '#live/Entertainment')}
-        ${rowHTML('Quick Links', QUICK_LINKS.map((l, i) => (Object.assign(Object.assign({}, l), { type: 'link', key: 'q:' + i }))))}
+        ${rowHTML('Official Streaming Services', QUICK_LINKS.map((l, i) => (Object.assign(Object.assign({}, l), { type: 'link', key: 'q:' + i }))))}
       </div>`;
             (_a = window.StreamBoxWatch) === null || _a === void 0 ? void 0 : _a.mountHub($('#watchHub'));
             // "Notify Me When Available": tell the person when a title they are waiting for has arrived on a service
             (_b = window.StreamBoxWatch) === null || _b === void 0 ? void 0 : _b.checkAlerts((text, href) => { alerts.push({ text, href }); showAlert(); });
         });
+    }
+    // Pay TV directory: every Foxtel channel number and the Kayo live channels, as official provider links only.
+    // StreamBox does not embed, or link to, unauthorised restreams of subscription channels.
+    const PAYTV_LINKS = QUICK_LINKS.filter(l => !['7plus Live', 'iptv-org'].includes(l.name));
+    function renderPayTV(arg) {
+        if (window.StreamBoxPayTV) {
+            window.StreamBoxPayTV.render(view, arg || '');
+            return;
+        }
+        view.innerHTML = `<div class="page">
+      <div class="page-head"><h1>Pay TV &amp; Streaming</h1><span class="count">Official services</span></div>
+      <p class="movie-note">Open a provider’s official app or website and sign in with your subscription. StreamBox links to the services; it does not include pirated or unauthorised Foxtel, Kayo or other paid-channel restream URLs.</p>
+      ${rowHTML('Australia · Pay TV &amp; Sports', PAYTV_LINKS.map((l, i) => (Object.assign(Object.assign({}, l), { type: 'link', key: 'paytv:' + i }))))}
+      <div class="chips"><a class="chip" href="#live">‹ Back to Live TV</a></div>
+    </div>`;
     }
     function renderLive(cat) {
         const all = visibleChannels();
@@ -707,7 +729,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         view.innerHTML = `<div class="page">
       <div class="page-head"><h1>Live TV</h1><span class="count">${list.length.toLocaleString()} channels${settings.showAll ? '' : ` · ${channels.filter(c => !c.isPlaylist && !c.dead && !isPlayable(c)).length.toLocaleString()} more need VLC or a proxy (Settings)`}</span>
         <button class="btn btn-more page-btn" data-act="vlcpl">Play this list in VLC</button></div>
-      <div class="chips"><a class="chip chip-accent" href="#countries">🌍 By country</a><a class="chip chip-accent" href="#guide">📅 TV Guide</a><a class="chip" href="#australia">Australia · ${window.StreamBoxAustralia.count} guide channels</a>${chips.map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#live/${encodeURIComponent(c)}">${esc(c)}${counts[c] ? ` · ${counts[c]}` : ''}</a>`).join('')}</div>
+      <div class="chips"><a class="chip chip-accent" href="#countries">🌍 By country</a><a class="chip chip-accent" href="#guide">📅 TV Guide</a><a class="chip chip-accent" href="#paytv">💳 Pay TV &amp; Kayo</a><a class="chip" href="#australia">Australia · ${window.StreamBoxAustralia.count} guide channels</a>${chips.map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#live/${encodeURIComponent(c)}">${esc(c)}${counts[c] ? ` · ${counts[c]}` : ''}</a>`).join('')}</div>
       <div id="gridMount"></div>
     </div>`;
         mountGrid($('#gridMount'), list);
@@ -774,6 +796,13 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
       <div class="chips"><a class="chip ${active === 'All' ? 'active' : ''}" href="#country/${esc(code)}">All · ${all.length}</a>${cats.map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#country/${esc(code)}/${encodeURIComponent(c)}">${esc(c)} · ${counts[c]}</a>`).join('')}</div>
       <div id="gridMount"></div>
     </div>`;
+        // Australia's subscription channels live in their own directory (Foxtel numbers, Kayo and beIN), linked from here
+        // so the free-to-air list above stays a list of things that actually play.
+        if (cc === HOME_CC)
+            $('#gridMount').insertAdjacentHTML('beforebegin', `<section class="row" style="margin:18px 0 0">
+      <div class="row-head"><h2>Pay TV &amp; Kayo</h2><a class="see-all" href="#paytv">${window.StreamBoxPayTV ? window.StreamBoxPayTV.count() : 0} subscription channels ›</a></div>
+      <div class="chips"><a class="chip chip-accent" href="#paytv/sports">🏉 Kayo &amp; Fox Sports</a><a class="chip" href="#paytv">💳 Foxtel channel numbers</a><a class="chip" href="#paytv/news">News</a><a class="chip" href="#paytv/movies">Movies</a></div>
+    </section>`);
         mountGrid($('#gridMount'), list);
     }
     function renderSports() {
@@ -857,6 +886,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
                     break;
                 case 'sports':
                     renderSports();
+                    break;
+                case 'paytv':
+                    renderPayTV(arg);
                     break;
                 case 'australia':
                     window.StreamBoxAustralia.render(view, arg, { streams: channels.filter(c => !(settings.hideBad && isBad(c))), card: cardHTML });

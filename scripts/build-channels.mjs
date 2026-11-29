@@ -58,6 +58,7 @@ const SOURCES = {
   'fast-tubi.m3u': `${FAST}/tubi_all.m3u`,
   'mjh-au.m3u': 'https://i.mjh.nz/au/all/raw-tv.m3u8',
   'mjh-nz.m3u': 'https://i.mjh.nz/nz/raw-tv.m3u8',
+  'mjh-combined.m3u': 'https://i.mjh.nz/all/raw-tv.m3u8',
 };
 // How each extra playlist is read. countryGroups: its groups are countries, not kinds of channel. cc: every channel's country.
 const EXTRA = {
@@ -66,8 +67,14 @@ const EXTRA = {
   'fast-roku.m3u': { cc: 'us' }, 'fast-tubi.m3u': { cc: 'us' },
   // Matt Huisman's lists. Groups are Australian cities, "Au" (national and pop-up channels), "Nz" and "World". The
   // user-agent lines are for an Apple TV app: the same addresses play in a browser without them.
-  'mjh-au.m3u': { mjh: true, noHeaders: true, cc: 'au', home: true },   // every channel in it is Australian, World ones too
+  // Groups decide the country: a city or "Au" is Australia, "Nz" is New Zealand, "World" is international (DW, CNA,
+  // Redbull TV, Al Jazeera are not Australian channels even though his AU list carries them).
+  'mjh-au.m3u': { mjh: true, noHeaders: true, home: true },
   'mjh-nz.m3u': { mjh: true, noHeaders: true },
+  // Matt Huisman's combined list: Australia, NZ Freeview and a few world news channels in one file (284 channels).
+  // Its groups decide the country (Au/Nz/World, or a city, which is Australian); the AU list above still leads, so
+  // its names win for the channels both files carry.
+  'mjh-combined.m3u': { mjh: true, noHeaders: true, home: true },
 };
 const HOME = 'au';   // this country's channels come only from the playlists marked home
 // Country groups written as names (Plex), for playlists whose channel ids don't end in a country code

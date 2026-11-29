@@ -388,3 +388,29 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 }
 .movy-browser-frame { min-height: 0; }
 @media (prefers-reduced-motion: reduce) { .movy-browser-bar { transition: none; } }
+
+/* ---------- Pay TV & Kayo directory (Foxtel numbers, official provider links only) ---------- */
+.paytv-providers { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; padding: 0 var(--gutter) 4px; }
+.paytv-provider { display: grid; gap: 5px; align-content: start; padding: 15px 16px; background: var(--bg-2); border: 1px solid transparent; border-radius: 10px; text-decoration: none; color: var(--text); }
+.paytv-provider:hover, .paytv-provider:focus-visible { border-color: var(--red); }
+.paytv-provider-name { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+.paytv-provider small { color: var(--muted); font-size: 12px; }
+.paytv-provider p { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.paytv-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.paytv-list { display: grid; gap: 8px; padding: 8px var(--gutter) 0; }
+.paytv-channel { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 16px; background: var(--bg-2); border-radius: 8px; }
+.paytv-channel[hidden] { display: none; }
+.paytv-num { font-size: 20px; font-weight: 800; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.paytv-body { min-width: 0; overflow-wrap: anywhere; }
+.paytv-body h3 { font-size: 15px; display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.paytv-body h3 small { color: var(--muted); font-weight: 400; font-size: 12px; }
+.paytv-body p { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+.paytv-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+.paytv-badge { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border: 1px solid #3a3d42; border-radius: 999px; padding: 2px 8px; }
+.paytv-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.paytv-watch { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 7px 12px; }
+@media (max-width: 700px) {
+  .paytv-channel { grid-template-columns: 46px minmax(0, 1fr); }
+  .paytv-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .paytv-num { font-size: 17px; }
+}

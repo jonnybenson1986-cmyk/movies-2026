@@ -6,7 +6,8 @@ A Netflix-style player for live TV, sports and movies. It's a static Progressive
 
 | Section | Source |
 |---|---|
-| **Live TV** (~19,600 channels) | [iptv-org](https://github.com/iptv-org/iptv) (`playlists/iptv-org.m3u`), [Free-TV](https://github.com/Free-TV/IPTV) (`free-tv.m3u`), Matt Huisman's lists ([i.mjh.nz](https://i.mjh.nz)): **Australia's channels are exactly his Australian list** (`https://i.mjh.nz/au/all/raw-tv.m3u8`, `mjh-au.m3u`) plus SKY Racing 1 and 2, and New Zealand comes from his NZ list (`mjh-nz.m3u`), the free ad-supported services Samsung TV Plus, Pluto TV, Roku and Tubi (`fast-*.m3u`, from [app-m3u-generator](https://github.com/BuddyChewChew/app-m3u-generator)) and your VLC playlist (`VLC_TV_IPTV.xspf`), merged into `public/data/channels.json` with logos, countries and TV-guide IDs |
+| **Live TV** (~19,600 channels) | [iptv-org](https://github.com/iptv-org/iptv) (`playlists/iptv-org.m3u`), [Free-TV](https://github.com/Free-TV/IPTV) (`free-tv.m3u`), Matt Huisman's lists ([i.mjh.nz](https://i.mjh.nz)): **Australia's free-to-air channels come only from his lists** — the Australian list (`https://i.mjh.nz/au/all/raw-tv.m3u8`, `mjh-au.m3u`) plus his **combined list** (`https://i.mjh.nz/all/raw-tv.m3u8`, `mjh-combined.m3u`: Australia, NZ Freeview and world news), which fills in anything the AU file misses — plus SKY Racing 1 and 2, and New Zealand comes from his NZ list (`mjh-nz.m3u`), the free ad-supported services Samsung TV Plus, Pluto TV, Roku and Tubi (`fast-*.m3u`, from [app-m3u-generator](https://github.com/BuddyChewChew/app-m3u-generator)) and your VLC playlist (`VLC_TV_IPTV.xspf`), merged into `public/data/channels.json` with logos, countries and TV-guide IDs |
+| **Pay TV & Kayo** (91 channels) | Every Foxtel channel number, the Kayo live channels (Fox Sports, ESPN, Main Event, Racing.com), the beIN SPORTS channels added to Kayo Premium in November 2026 and Foxtel's entertainment, movie, news, kids and music channels, with the services that carry each one (`public/data/paytv-au.json`, built from `channel-sources/paytv-au.json`). These are subscription channels: each entry opens the provider's own app or website, never a stream |
 | **Movies** | Curated collections (MCU, Bond, Oscar contenders, Horror, Classics, Hallmark, …) from [KiduyuTv](https://github.com/kiduyu-klaus/KiduyuTv_final) lists — local catalog, Play buttons and switchable video sources |
 | **Movy** | Live movies, TV shows, anime and 4K catalog browsing, with Vidy embeds protected by the companion browser extension |
 | **Sports** | SKY Racing 1 & 2 (from `playlists/Sports_App_2026.html`) plus every sports channel in the playlist |
@@ -135,12 +136,13 @@ Keep `streambox.jks` safe and never commit it. Apps signed with a different key 
 
 ## Updating channels
 
-Every Netlify deploy runs `node scripts/build-channels.mjs --fetch`, which downloads the latest copy of every source (the `SOURCES` list at the top of the script: iptv-org, Free-TV, i.mjh.nz Australia & NZ, Samsung TV Plus, Pluto TV, Roku, Tubi; Australian channels from any source but i.mjh.nz/au/all are left out) and rebuilds `public/data/channels.json`. A source that can't be reached falls back to its copy in `playlists/`. To add another source, add a line to `SOURCES` (and to `EXTRA` if its groups are countries). The same stream listed by two sources is kept once. To rebuild locally, or after adding `.m3u` / `.xspf` files to `playlists/`:
+Every Netlify deploy runs `node scripts/build-channels.mjs --fetch`, which downloads the latest copy of every source (the `SOURCES` list at the top of the script: iptv-org, Free-TV, i.mjh.nz Australia, New Zealand and his combined list, Samsung TV Plus, Pluto TV, Roku, Tubi; Australian channels from any source but i.mjh.nz/au/all are left out) and rebuilds `public/data/channels.json`. A source that can't be reached falls back to its copy in `playlists/`. To add another source, add a line to `SOURCES` (and to `EXTRA` if its groups are countries). The same stream listed by two sources is kept once. To rebuild locally, or after adding `.m3u` / `.xspf` files to `playlists/`:
 
 ```bash
 node scripts/build-channels.mjs          # use the playlists in the repo
 node scripts/build-channels.mjs --fetch  # refresh every source first
 node scripts/probe-streams.mjs           # re-check every stream (takes a while), then build again
+node scripts/build-paytv.mjs             # rebuild the pay TV directory after editing channel-sources/paytv-au.json
 ```
 
 ## Browse by country
@@ -360,3 +362,18 @@ After editing the extension, run `npm run build:extension` (Python 3 standard li
 This source contains channel names and guide IDs, with no video URLs or programme schedules. Entries display **Stream not supplied** until a bundled or added playlist has a stream with an exact matching `tvg-id` (the entry’s guide ID or site ID). The app does not infer regional streams from similar names. Add M3U playlists and a separate XMLTV schedule through Settings. Existing stream/proxy/VLC handling applies to matched streams.
 
 The source XML is bundled in `channel-sources/`, pinned to upstream commit `30c4f48f5b92d699d189133fcc8de4f4db952177`. Run `npm run build:australia` (Python 3 standard library) to regenerate `public/data/australia.json`; site builds retain this bundled directory.
+
+## Pay TV & Kayo
+
+**Pay TV** in the top bar (or **Live TV → Australia → Pay TV**) lists Australia's subscription channels with the numbers they have on a Foxtel iQ box:
+
+- **Foxtel**: 101–151 entertainment, 400–415 movies, 500–591 sport (Fox Sports 500–507, ESPN 509–510, Main Event 521, Sky Racing 522–528, Racing.com 529, Fox Sports Ultra HD 591), 103–658 news, 717 kids, 801–816 music.
+- **Kayo**: the 14 live channels Kayo carries — Fox Sports News, Fox Cricket, Fox League, Fox Sports 503/506/507, Fox Footy, ESPN, ESPN2, Main Event, Racing.com and beIN SPORTS 1–3. Fox Sports 505 is Foxtel-only, so it has no Kayo badge.
+- **beIN SPORTS 1–3**: on Kayo Premium since 25 November 2026, and on Foxtel Sports from 8 December 2026.
+- **BINGE, Stan Sport and Fetch** appear as services: BINGE carries 40+ live Foxtel channels, Stan Sport is live events with no linear channels, Fetch has 30+ included channels.
+
+These channels are encrypted and subscription-only. Every entry links to the provider's own app or website — **StreamBox stores no stream addresses for them, and does not link to unauthorised restreams**. That is deliberate: a restream of Foxtel or Kayo is piracy, the addresses die constantly, and they would put the site (and everyone signed in to it) at risk. The directory is the useful part — knowing which service has which channel, and which number it is on.
+
+Data: `channel-sources/paytv-au.json` (hand-maintained, with the date it was last checked) is validated and copied to `public/data/paytv-au.json` by `npm run build:paytv`. The build fails on a duplicate channel number, an unknown category or provider, or a provider link that is not `https`. `tests/paytv.test.mjs` checks the same rules plus the Kayo channel list, and that no stream address can appear in the file.
+
+Channel numbers change when Foxtel reshuffles its line-up. Update the source JSON (and the `updated` date) when they do; nothing else needs to change.

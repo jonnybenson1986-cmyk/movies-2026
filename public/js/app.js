@@ -584,9 +584,11 @@
     window.StreamBoxWatch?.checkAlerts((text, href) => { alerts.push({ text, href }); showAlert(); });
   }
 
-  // Pay TV directory: official provider links only. StreamBox does not embed unauthorized paid-channel restreams.
+  // Pay TV directory: every Foxtel channel number and the Kayo live channels, as official provider links only.
+  // StreamBox does not embed, or link to, unauthorised restreams of subscription channels.
   const PAYTV_LINKS = QUICK_LINKS.filter(l => !['7plus Live', 'iptv-org'].includes(l.name));
-  function renderPayTV() {
+  function renderPayTV(arg) {
+    if (window.StreamBoxPayTV) { window.StreamBoxPayTV.render(view, arg || ''); return; }
     view.innerHTML = `<div class="page">
       <div class="page-head"><h1>Pay TV &amp; Streaming</h1><span class="count">Official services</span></div>
       <p class="movie-note">Open a provider’s official app or website and sign in with your subscription. StreamBox links to the services; it does not include pirated or unauthorised Foxtel, Kayo or other paid-channel restream URLs.</p>
@@ -609,7 +611,7 @@
     view.innerHTML = `<div class="page">
       <div class="page-head"><h1>Live TV</h1><span class="count">${list.length.toLocaleString()} channels${settings.showAll ? '' : ` · ${channels.filter(c => !c.isPlaylist && !c.dead && !isPlayable(c)).length.toLocaleString()} more need VLC or a proxy (Settings)`}</span>
         <button class="btn btn-more page-btn" data-act="vlcpl">Play this list in VLC</button></div>
-      <div class="chips"><a class="chip chip-accent" href="#countries">🌍 By country</a><a class="chip chip-accent" href="#guide">📅 TV Guide</a><a class="chip chip-accent" href="#paytv">💳 Pay TV &amp; Restreams</a><a class="chip" href="#australia">Australia · ${window.StreamBoxAustralia.count} guide channels</a>${chips.map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#live/${encodeURIComponent(c)}">${esc(c)}${counts[c] ? ` · ${counts[c]}` : ''}</a>`).join('')}</div>
+      <div class="chips"><a class="chip chip-accent" href="#countries">🌍 By country</a><a class="chip chip-accent" href="#guide">📅 TV Guide</a><a class="chip chip-accent" href="#paytv">💳 Pay TV &amp; Kayo</a><a class="chip" href="#australia">Australia · ${window.StreamBoxAustralia.count} guide channels</a>${chips.map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#live/${encodeURIComponent(c)}">${esc(c)}${counts[c] ? ` · ${counts[c]}` : ''}</a>`).join('')}</div>
       <div id="gridMount"></div>
     </div>`;
     mountGrid($('#gridMount'), list);
@@ -676,6 +678,12 @@
       <div class="chips"><a class="chip ${active === 'All' ? 'active' : ''}" href="#country/${esc(code)}">All · ${all.length}</a>${cats.map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#country/${esc(code)}/${encodeURIComponent(c)}">${esc(c)} · ${counts[c]}</a>`).join('')}</div>
       <div id="gridMount"></div>
     </div>`;
+    // Australia's subscription channels live in their own directory (Foxtel numbers, Kayo and beIN), linked from here
+    // so the free-to-air list above stays a list of things that actually play.
+    if (cc === HOME_CC) $('#gridMount').insertAdjacentHTML('beforebegin', `<section class="row" style="margin:18px 0 0">
+      <div class="row-head"><h2>Pay TV &amp; Kayo</h2><a class="see-all" href="#paytv">${window.StreamBoxPayTV ? window.StreamBoxPayTV.count() : 0} subscription channels ›</a></div>
+      <div class="chips"><a class="chip chip-accent" href="#paytv/sports">🏉 Kayo &amp; Fox Sports</a><a class="chip" href="#paytv">💳 Foxtel channel numbers</a><a class="chip" href="#paytv/news">News</a><a class="chip" href="#paytv/movies">Movies</a></div>
+    </section>`);
     mountGrid($('#gridMount'), list);
   }
 
@@ -752,7 +760,7 @@
     switch (name) {
       case 'live': renderLive(arg); break;
       case 'sports': renderSports(); break;
-      case 'paytv': renderPayTV(); break;
+      case 'paytv': renderPayTV(arg); break;
       case 'australia': window.StreamBoxAustralia.render(view, arg, { streams: channels.filter(c => !(settings.hideBad && isBad(c))), card: cardHTML }); break;
       case 'countries': renderCountries(arg); break;
       case 'favourites': renderFavourites(); break;

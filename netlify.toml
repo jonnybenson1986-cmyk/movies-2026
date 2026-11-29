@@ -3,7 +3,7 @@
 # To rebuild locally after editing playlists/: node scripts/build-channels.mjs [--fetch]
 [build]
   publish = "public"
-  command = "node scripts/build-channels.mjs --fetch && node scripts/build-legacy-js.mjs && node scripts/build-legacy-css.mjs --write && node scripts/version-assets.mjs --write"
+  command = "node scripts/build-channels.mjs --fetch && node scripts/build-paytv.mjs && node scripts/build-legacy-js.mjs && node scripts/build-legacy-css.mjs --write && node scripts/version-assets.mjs --write"
 
 [build.environment]
   NODE_VERSION = "20"
