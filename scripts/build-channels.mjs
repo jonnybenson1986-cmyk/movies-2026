@@ -3,7 +3,8 @@
 //   node scripts/build-channels.mjs --fetch   first refresh the playlists from their sources (used on every Netlify deploy)
 // Sources: iptv-org (publicly available channels worldwide), Free-TV/IPTV (free-to-air and free ad-supported
 // channels), the free ad-supported services Samsung TV Plus, Pluto TV, Roku and Tubi (generated playlists), and
-// Matt Huisman's lists (i.mjh.nz: the networks' own free live streams) for Australia and New Zealand.
+// Matt Huisman's lists (i.mjh.nz: the networks' own free live streams) for Australia and New Zealand, plus Aria's
+// stable playlist (official-source and stable public streams worldwide; deliberately not the extended portal list).
 // Australia's Matt Huisman list remains the preferred source; Free-TV/IPTV's additional Australian free channels
 // are now included as a fallback/supplement, with duplicate stream URLs discarded. Other countries continue to
 // use the existing source merge. (The app adds SKY Racing 1 and 2 itself.)
@@ -59,10 +60,13 @@ const SOURCES = {
   'mjh-au.m3u': 'https://i.mjh.nz/au/all/raw-tv.m3u8',
   'mjh-nz.m3u': 'https://i.mjh.nz/nz/raw-tv.m3u8',
   'mjh-combined.m3u': 'https://i.mjh.nz/all/raw-tv.m3u8',
+  'aria.m3u': 'https://theariatv.github.io/aria.m3u',
 };
 // How each extra playlist is read. countryGroups: its groups are countries, not kinds of channel. cc: every channel's country.
 const EXTRA = {
   'free-tv.m3u': { countryGroups: true },
+  // Aria's stable playlist only; exclude aria+.m3u because it includes unstable Xtream Codes/Stalker portal entries.
+  'aria.m3u': { countryGroups: true },
   'fast-samsung.m3u': { countryGroups: true }, 'fast-pluto.m3u': { countryGroups: true },
   'fast-roku.m3u': { cc: 'us' }, 'fast-tubi.m3u': { cc: 'us' },
   // Matt Huisman's lists. Groups are Australian cities, "Au" (national and pop-up channels), "Nz" and "World". The
@@ -212,7 +216,7 @@ for (const file of m3us) {
       if (m) meta[m[1] === 'referrer' ? 'rf' : 'ua'] = m[2];
     } else if (l && !l.startsWith('#') && meta) {
       considerPayTv(meta, l, !!extra.home);
-      const homeElsewhere = !extra.home && countryOf(meta) === HOME && file !== 'free-tv.m3u';   // Free-TV/IPTV may supplement Australia's preferred Matt Huisman list
+      const homeElsewhere = !extra.home && countryOf(meta) === HOME && !['free-tv.m3u', 'aria.m3u'].includes(file);   // approved public-source lists may supplement Australia's preferred Matt Huisman list
       if (!homeElsewhere && !/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(l)) add({ ...meta, url: l });   // YouTube pages aren't streams a player can open
       meta = null;
     }
