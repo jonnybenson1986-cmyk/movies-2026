@@ -1,4 +1,4 @@
-/* Generated from js/paytv.js (sha 951bd14d81a1fd2b) by scripts/build-legacy-js.mjs for older TV browsers. Do not edit. */
+/* Generated from js/paytv.js (sha 7eee1712940a42b0) by scripts/build-legacy-js.mjs for older TV browsers. Do not edit. */
 /* Australian pay TV directory: every Foxtel channel number and the Kayo live channels, each pointing at the
    provider's own app or website. StreamBox stores no stream addresses for these channels: a subscription is the only
    way to watch them, so the buttons open Foxtel, Kayo, BINGE, Stan Sport, Fetch or beIN rather than a player. */
@@ -6,6 +6,7 @@
     'use strict';
     const esc = s => String(s !== null && s !== void 0 ? s : '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const CATS = ['Sports', 'News', 'Movies', 'Entertainment', 'Documentary', 'Lifestyle', 'Kids', 'Music'];
+    const FEATURED_FOXTEL = new Set([106, 108, 112, 114, 501, 502, 503, 504, 505, 506, 507, 509, 510]);
     const COLORS = { foxtel: '#e4002b', kayo: '#00d4a0', binge: '#4b1fff', stan: '#0072ce', fetch: '#00a3e0', bein: '#8b2fc9' };
     let directory = null;
     const ready = fetch('/data/paytv-au.json').then(r => {
@@ -32,7 +33,8 @@
         const badges = channel.on.map(id => `<span class="paytv-badge">${esc(providerOf(id).name)}</span>`).join('');
         // The search text is built here, not read back from the markup: the provider buttons say "Foxtel", which would
         // otherwise make "fox" match every channel.
-        const search = [channel.name, (_a = channel.num) !== null && _a !== void 0 ? _a : '', channel.cat, channel.note].join(' ').toLowerCase();
+        const alias = channel.num >= 501 && channel.num <= 507 ? `Fox Sports ${channel.num}` : channel.num === 510 ? 'ESPN 2' : '';
+        const search = [channel.name, (_a = channel.num) !== null && _a !== void 0 ? _a : '', channel.cat, channel.pkg, channel.note, alias].join(' ').toLowerCase();
         return `<article class="paytv-channel" data-search="${esc(search)}" data-cat="${esc(channel.cat)}" data-on="${esc(channel.on.join(' '))}">
       <span class="paytv-num">${(_b = channel.num) !== null && _b !== void 0 ? _b : '—'}</span>
       <div class="paytv-body">
@@ -58,9 +60,11 @@
             return;
         }
         const wanted = String(arg || '').toLowerCase();
+        const featuredOnly = wanted === 'featured';
         const kayoOnly = wanted === 'kayo';
-        const active = kayoOnly ? '' : CATS.find(c => c.toLowerCase() === wanted) || '';
-        const rows = kayoOnly ? list().filter(c => c.on.includes('kayo')) : active ? list().filter(c => c.cat === active) : list();
+        const active = CATS.find(c => c.toLowerCase() === wanted) || '';
+        const featured = list().filter(c => FEATURED_FOXTEL.has(c.num) && c.on.includes('foxtel'));
+        const rows = featuredOnly ? featured : kayoOnly ? list().filter(c => c.on.includes('kayo')) : active ? list().filter(c => c.cat === active) : list();
         const kayo = list().filter(c => c.on.includes('kayo')).length;
         view.innerHTML = `<div class="page">
       <div class="page-head"><h1>Pay TV &amp; Kayo</h1><span class="count">${count()} channels · ${providers().length} services</span></div>
@@ -74,7 +78,8 @@
         <p>In Kodi, install Matt Huisman’s Kayo Sports add-on and PVR IPTV Simple Client, then enter the playlist and EPG URLs in the client’s remote-path settings. A Kayo subscription is required.</p>
       </section>
       <div class="chips">
-        <a class="chip ${active || kayoOnly ? '' : 'active'}" href="#paytv">All · ${count()}</a>
+        <a class="chip ${active || kayoOnly || featuredOnly ? '' : 'active'}" href="#paytv">All · ${count()}</a>
+        <a class="chip chip-accent ${featuredOnly ? 'active' : ''}" href="#paytv/featured">Featured Foxtel · ${featured.length}</a>
         <a class="chip chip-accent ${kayoOnly ? 'active' : ''}" href="#paytv/kayo">🏉 Kayo · ${kayo}</a>
         ${CATS.filter(c => list().some(x => x.cat === c)).map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#paytv/${encodeURIComponent(c)}">${esc(c)} · ${list().filter(x => x.cat === c).length}</a>`).join('')}
         <a class="chip chip-accent" href="#australia">Australia · free-to-air</a>

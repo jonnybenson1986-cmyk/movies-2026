@@ -69,7 +69,7 @@ export function convert(ts, name, code) {
       removeComments: false,
       useDefineForClassFields: false,
       alwaysStrict: false,                     // keep each file's own strictness ("use strict" only where the original has it)
-      ignoreDeprecations: '6.0',
+      ignoreDeprecations: ts.versionMajorMinor === '6.0' ? '6.0' : undefined,
     },
   });
   const errors = (result.diagnostics || []).filter(d => d.category === ts.DiagnosticCategory.Error);

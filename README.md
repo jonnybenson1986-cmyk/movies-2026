@@ -369,6 +369,8 @@ The source XML is bundled in `channel-sources/`, pinned to upstream commit `30c4
 
 **Pay TV** in the top bar (or **Live TV → Australia → Pay TV**) lists Australia's subscription channels with the numbers they have on a Foxtel iQ box:
 
+**Featured Foxtel** groups Comedy, Lifestyle, Showcase, FOX8, Fox Sports 501–507, ESPN and ESPN2 without duplicating their directory entries. Search accepts labels like “Fox Sports 501” and “ESPN 2” as well as the channel names shown in the directory.
+
 - **Foxtel**: 101–151 entertainment, 400–415 movies, 500–591 sport (Fox Sports 500–507, ESPN 509–510, Main Event 521, Sky Racing 522–528, Racing.com 529, Fox Sports Ultra HD 591), 103–658 news, 717 kids, 801–816 music.
 - **Kayo**: the 14 live channels Kayo carries — Fox Sports News, Fox Cricket, Fox League, Fox Sports 503/506/507, Fox Footy, ESPN, ESPN2, Main Event, Racing.com and beIN SPORTS 1–3. Fox Sports 505 is Foxtel-only, so it has no Kayo badge.
 - **beIN SPORTS 1–3**: on Kayo Premium since 25 November 2026, and on Foxtel Sports from 8 December 2026.
