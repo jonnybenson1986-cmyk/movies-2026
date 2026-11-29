@@ -9,7 +9,8 @@
     "build:extension": "python3 scripts/build-extension.py",
     "build:movies": "node scripts/build-movies.mjs",
     "probe": "node scripts/probe-streams.mjs",
-    "build:australia": "python3 scripts/build-australia.py"
+    "build:australia": "python3 scripts/build-australia.py",
+    "build:paytv": "node scripts/build-paytv.mjs"
   },
   "engines": {
     "node": ">=20"

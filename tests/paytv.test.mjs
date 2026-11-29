@@ -1,41 +1,100 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { buildDirectory } from '../scripts/build-paytv.mjs';
 
-const { trimGuide, createHandler } = await import('../netlify/functions/paytv-guide.mjs');
-const channels = JSON.parse(readFileSync(new URL('../public/data/channels.json', import.meta.url), 'utf8'));
-const app = readFileSync(new URL('../public/js/app.js', import.meta.url), 'utf8');
+const data = JSON.parse(readFileSync(new URL('../public/data/paytv-au.json', import.meta.url)));
+const source = JSON.parse(readFileSync(new URL('../channel-sources/paytv-au.json', import.meta.url)));
+const code = readFileSync(new URL('../public/js/paytv.js', import.meta.url), 'utf8');
 
-test('Pay TV Australia: only official or licensed free streams, one per Foxtel channel number', () => {
-  const pay = channels.filter(c => c.fx);
-  assert.ok(pay.length >= 15, `${pay.length} pay TV channels`);
-  assert.equal(new Set(pay.map(c => c.fx)).size, pay.length, 'one stream per Foxtel number');
-  for (const c of pay) {
-    const host = new URL(c.u).host;
-    assert.match(c.u, /^https:\/\//, c.n);
-    assert.doesNotMatch(host, /^\d+\.\d+\.\d+\.\d+|:\d+$|aynaott|iptvnetwork|mcquack|workers\.dev|short\.gy|s\.gy$|freem3u|\.xyz$|\.top$/, `${c.n}: ${host}`);
-    assert.ok(!/^fox ?(8|sports|cricket|league|footy)|^showcase|^lifestyle|^espn|^fox news|^discovery channel/i.test(c.n), `${c.n} has no free stream`);
+function harness(response = data, ok = true) {
+  const window = {};
+  const row = { hidden: false, dataset: { name: 'x' }, textContent: '' };
+  const view = {
+    innerHTML: '',
+    querySelector: () => ({ addEventListener() {}, value: '', hidden: false }),
+    querySelectorAll: () => [row],
+  };
+  vm.runInNewContext(code, { window, fetch: async () => ({ ok, json: async () => response }) });
+  return { ui: window.StreamBoxPayTV, view };
+}
+
+test('every Foxtel channel number is unique and the directory covers the sports line-up', () => {
+  const numbers = data.channels.map(c => c.num).filter(n => n !== null);
+  assert.equal(new Set(numbers).size, numbers.length);
+  assert.equal(data.counts.numbered, numbers.length);
+  for (const n of [500, 501, 502, 503, 504, 505, 506, 507, 509, 510, 521, 522, 527, 528, 529, 591]) {
+    assert(numbers.includes(n), `missing Foxtel channel ${n}`);
   }
-  // Australia stays exactly Matt Huisman's list: pay TV channels from elsewhere don't count as Australian
-  for (const c of pay.filter(c => c.cc === 'au')) assert.match(c.u, /^https:\/\/[ic]\.mjh\.nz\//, c.n);
-  assert.match(app, /fx: 526 \+ i/, 'SKY Racing 1 and 2 are Foxtel 526 and 527');
+  assert.equal(data.channels.find(c => c.num === 501).name, 'Fox Cricket');
+  assert.equal(data.channels.find(c => c.num === 504).name, 'Fox Footy');
 });
 
-test('pay TV guide keeps only the asked-for channels, the next 36 hours, and the show name', () => {
-  const xml = `<tv><channel id="GBAA1"><display-name>CNN</display-name></channel><channel id="GBBB2"><display-name>Other</display-name></channel>
-    <programme channel="GBAA1" start="20261129090000 +0000" stop="20261129100000 +0000"><title>CNN</title><sub-title>Newsroom &amp; More</sub-title><desc>Live.</desc></programme>
-    <programme channel="GBAA1" start="20261129060000 +0000" stop="20261129070000 +0000"><title>Old</title></programme>
-    <programme channel="GBAA1" start="20261205090000 +0000" stop="20261205100000 +0000"><title>Too far</title></programme>
-    <programme channel="GBBB2" start="20261129090000 +0000" stop="20261129100000 +0000"><title>Not asked</title></programme></tv>`;
-  const out = trimGuide(xml, ['GBAA1'], Date.UTC(2026, 10, 29, 9, 30));
-  assert.match(out, /<channel id="GBAA1"><display-name>CNN<\/display-name><\/channel>/);
-  assert.match(out, /<title>Newsroom &amp; More<\/title><desc>Live\.<\/desc>/);
-  assert.doesNotMatch(out, /Old|Too far|Not asked|GBBB2/);
+test('the Kayo live channels listed by Kayo are all present and marked as Kayo channels', () => {
+  const kayo = data.channels.filter(c => c.on.includes('kayo')).map(c => c.name);
+  for (const name of ['Fox Sports News', 'Fox Cricket', 'Fox League', 'Fox Sports 503', 'Fox Footy',
+    'Fox Sports 506', 'Fox Sports 507', 'ESPN', 'ESPN2', 'Main Event', 'Racing.com',
+    'beIN SPORTS 1', 'beIN SPORTS 2', 'beIN SPORTS 3']) {
+    assert(kayo.includes(name), `${name} should be on Kayo`);
+  }
+  // Kayo has no 505: that channel is Foxtel only, so it must not claim a Kayo badge.
+  assert.deepEqual(data.channels.find(c => c.num === 505).on, ['foxtel']);
 });
 
-test('pay TV guide refuses bad ids and reports a failed source without caching it', async () => {
-  const handler = createHandler(async () => new Response('down', { status: 503 }));
-  assert.equal((await handler(new Request('https://x.test/api/paytv-guide?ids=<script>'))).status, 400);
-  const res = await handler(new Request('https://x.test/api/paytv-guide?ids=GBBD8000016N'));
-  assert.equal(res.status, 502); assert.equal(res.headers.get('cache-control'), 'no-store');
+test('every entry names a known provider and an official https link, and stores no stream', () => {
+  const ids = new Set(data.providers.map(p => p.id));
+  assert.equal(ids.size, data.providers.length);
+  for (const provider of data.providers) assert.match(provider.url, /^https:\/\//);
+  for (const channel of data.channels) {
+    assert(channel.on.length, `${channel.name} has no provider`);
+    for (const id of channel.on) assert(ids.has(id), `${channel.name}: unknown provider ${id}`);
+    assert(!('url' in channel) && !('u' in channel), `${channel.name} must not carry a stream address`);
+  }
+  assert(!/m3u8|\.ts\b/i.test(JSON.stringify(data)), 'the directory must not contain stream addresses');
+});
+
+test('building the directory rejects duplicate numbers, unknown categories and bad provider links', () => {
+  const base = { country: 'Australia', updated: '2026-11-29', providers: [{ id: 'foxtel', name: 'Foxtel', url: 'https://www.foxtel.com.au/' }], channels: [{ num: 101, name: 'A', cat: 'Entertainment', on: ['foxtel'] }] };
+  assert.equal(buildDirectory(base).channels.length, 1);
+  const dup = { ...base, channels: [{ num: 101, name: 'A', cat: 'Entertainment', on: ['foxtel'] }, { num: 101, name: 'B', cat: 'Movies', on: ['foxtel'] }] };
+  assert.throws(() => buildDirectory(dup), /Duplicate channel number/);
+  assert.throws(() => buildDirectory({ ...base, channels: [{ num: 1, name: 'A', cat: 'Sport', on: ['foxtel'] }] }), /unknown category/);
+  assert.throws(() => buildDirectory({ ...base, channels: [{ num: 101, name: 'A', cat: 'Movies', on: ['nope'] }] }), /unknown provider/);
+  assert.throws(() => buildDirectory({ ...base, providers: [{ id: 'foxtel', name: 'F', url: 'http://x.test' }] }), /https/);
+  // Channels without a Foxtel number sort after the numbered ones.
+  const mixed = buildDirectory({ ...base, channels: [{ num: null, name: 'beIN', cat: 'Sports', on: ['foxtel'] }, { num: 501, name: 'Fox', cat: 'Sports', on: ['foxtel'] }] });
+  assert.deepEqual(mixed.channels.map(c => c.name), ['Fox', 'beIN']);
+});
+
+test('the page renders every channel with provider buttons and never a player link', async () => {
+  const { ui, view } = harness();
+  await ui.ready;
+  assert.equal(ui.count(), data.channels.length);
+  ui.render(view, '');
+  assert.match(view.innerHTML, /Pay TV &amp; Kayo/);
+  assert.equal((view.innerHTML.match(/class="paytv-channel"/g) || []).length, data.channels.length);
+  assert.match(view.innerHTML, /kayosports\.com\.au/);
+  assert(!view.innerHTML.includes('.m3u8'));
+  // A category filter narrows the list
+  ui.render(view, 'Sports');
+  const sports = data.channels.filter(c => c.cat === 'Sports').length;
+  assert.equal((view.innerHTML.match(/class="paytv-channel"/g) || []).length, sports);
+});
+
+test('channel markup escapes names and links only to the provider site', async () => {
+  const { ui } = harness();
+  await ui.ready;
+  const html = ui.channelHTML({ num: 501, name: '<img onerror=bad()>', cat: 'Sports', pkg: 'Sports', on: ['kayo'], note: '' });
+  assert(!html.includes('<img'));
+  assert.match(html, /&lt;img/);
+  assert.match(html, /href="https:\/\/kayosports\.com\.au\/"/);
+  assert.match(html, /target="_blank" rel="noopener noreferrer"/);
+});
+
+test('a failed directory load shows a recoverable message', async () => {
+  const { ui, view } = harness({}, false);
+  await ui.ready;
+  ui.render(view, '');
+  assert.match(view.innerHTML, /Please reload/);
 });

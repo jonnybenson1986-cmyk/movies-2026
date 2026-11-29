@@ -4,9 +4,9 @@
 // Sources: iptv-org (publicly available channels worldwide), Free-TV/IPTV (free-to-air and free ad-supported
 // channels), the free ad-supported services Samsung TV Plus, Pluto TV, Roku and Tubi (generated playlists), and
 // Matt Huisman's lists (i.mjh.nz: the networks' own free live streams) for Australia and New Zealand.
-// Australia's channels are exactly Matt Huisman's Australian list (i.mjh.nz/au/all/raw-tv.m3u8: free-to-air for
-// every city plus the 7plus, 9Now, 10 and SBS pop-up channels). Australian channels from every other source are
-// left out. (The app adds SKY Racing 1 and 2 itself.)
+// Australia's Matt Huisman list remains the preferred source; Free-TV/IPTV's additional Australian free channels
+// are now included as a fallback/supplement, with duplicate stream URLs discarded. Other countries continue to
+// use the existing source merge. (The app adds SKY Racing 1 and 2 itself.)
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,6 +58,7 @@ const SOURCES = {
   'fast-tubi.m3u': `${FAST}/tubi_all.m3u`,
   'mjh-au.m3u': 'https://i.mjh.nz/au/all/raw-tv.m3u8',
   'mjh-nz.m3u': 'https://i.mjh.nz/nz/raw-tv.m3u8',
+  'mjh-combined.m3u': 'https://i.mjh.nz/all/raw-tv.m3u8',
 };
 // How each extra playlist is read. countryGroups: its groups are countries, not kinds of channel. cc: every channel's country.
 const EXTRA = {
@@ -66,8 +67,14 @@ const EXTRA = {
   'fast-roku.m3u': { cc: 'us' }, 'fast-tubi.m3u': { cc: 'us' },
   // Matt Huisman's lists. Groups are Australian cities, "Au" (national and pop-up channels), "Nz" and "World". The
   // user-agent lines are for an Apple TV app: the same addresses play in a browser without them.
-  'mjh-au.m3u': { mjh: true, noHeaders: true, cc: 'au', home: true },   // every channel in it is Australian, World ones too
+  // Groups decide the country: a city or "Au" is Australia, "Nz" is New Zealand, "World" is international (DW, CNA,
+  // Redbull TV, Al Jazeera are not Australian channels even though his AU list carries them).
+  'mjh-au.m3u': { mjh: true, noHeaders: true, home: true },
   'mjh-nz.m3u': { mjh: true, noHeaders: true },
+  // Matt Huisman's combined list: Australia, NZ Freeview and a few world news channels in one file (284 channels).
+  // Its groups decide the country (Au/Nz/World, or a city, which is Australian); the AU list above still leads, so
+  // its names win for the channels both files carry.
+  'mjh-combined.m3u': { mjh: true, noHeaders: true, home: true },
 };
 const HOME = 'au';   // this country's channels come only from the playlists marked home
 
@@ -205,7 +212,7 @@ for (const file of m3us) {
       if (m) meta[m[1] === 'referrer' ? 'rf' : 'ua'] = m[2];
     } else if (l && !l.startsWith('#') && meta) {
       considerPayTv(meta, l, !!extra.home);
-      const homeElsewhere = !extra.home && countryOf(meta) === HOME;   // Australia comes only from its own list
+      const homeElsewhere = !extra.home && countryOf(meta) === HOME && file !== 'free-tv.m3u';   // Free-TV/IPTV may supplement Australia's preferred Matt Huisman list
       if (!homeElsewhere && !/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(l)) add({ ...meta, url: l });   // YouTube pages aren't streams a player can open
       meta = null;
     }

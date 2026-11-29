@@ -1,0 +1,1027 @@
+{
+ "country": "Australia",
+ "updated": "2026-11-29",
+ "note": "Australian subscription television directory. Channel numbers are Foxtel's (iQ box). Every entry links to the provider's own app or website; no stream addresses are stored here.",
+ "providers": [
+  {
+   "id": "foxtel",
+   "name": "Foxtel",
+   "url": "https://www.foxtel.com.au/watch/all.html",
+   "note": "The full channel line-up on an iQ box or the Foxtel app. Foxtel Plus, Sports and Movies packages.",
+   "count": 91
+  },
+  {
+   "id": "kayo",
+   "name": "Kayo Sports",
+   "url": "https://kayosports.com.au/",
+   "note": "Streaming only: Fox Sports, ESPN and Main Event live channels plus every AFL, NRL and cricket match.",
+   "count": 14
+  },
+  {
+   "id": "binge",
+   "name": "BINGE",
+   "url": "https://binge.com.au/",
+   "note": "40+ live channels including Lifestyle, Discovery and UKTV, plus HBO and movie libraries.",
+   "count": 25
+  },
+  {
+   "id": "stan",
+   "name": "Stan Sport",
+   "url": "https://www.stan.com.au/sport",
+   "note": "Live sport with no linear channels: rugby, UEFA Champions League, tennis, motorsport and more.",
+   "count": 0
+  },
+  {
+   "id": "fetch",
+   "name": "Fetch TV",
+   "url": "https://www.fetchtv.com.au/",
+   "note": "30+ included channels plus optional packs; carries Discovery, HGTV, BBC Earth, ESPN and more.",
+   "count": 2
+  },
+  {
+   "id": "bein",
+   "name": "beIN SPORTS CONNECT",
+   "url": "https://www.beinsports.com/en-au",
+   "note": "beIN's own streaming service: LALIGA, Serie A, Bundesliga, ATP and the club TV channels.",
+   "count": 3
+  }
+ ],
+ "counts": {
+  "channels": 91,
+  "numbered": 88,
+  "byCategory": {
+   "Sports": 19,
+   "News": 15,
+   "Movies": 12,
+   "Entertainment": 17,
+   "Kids": 1,
+   "Documentary": 8,
+   "Lifestyle": 5,
+   "Music": 14
+  },
+  "byProvider": {
+   "foxtel": 91,
+   "kayo": 14,
+   "binge": 25,
+   "stan": 0,
+   "fetch": 2,
+   "bein": 3
+  }
+ },
+ "channels": [
+  {
+   "num": 101,
+   "name": "Foxtel One",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 103,
+   "name": "News24",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 105,
+   "name": "BBC UKTV",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 106,
+   "name": "Lifestyle",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 108,
+   "name": "FOX8",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 111,
+   "name": "Arena",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 112,
+   "name": "Showcase",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 113,
+   "name": "Crime",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 114,
+   "name": "Comedy",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 115,
+   "name": "Seinfeld",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 117,
+   "name": "Classics",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 118,
+   "name": "British",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 119,
+   "name": "DocPlay Channel",
+   "cat": "Documentary",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 120,
+   "name": "Universal TV",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 121,
+   "name": "Real Life",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 123,
+   "name": "TLC",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 125,
+   "name": "LifeStyle Food",
+   "cat": "Lifestyle",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 126,
+   "name": "LifeStyle Home",
+   "cat": "Lifestyle",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 130,
+   "name": "Real History",
+   "cat": "Documentary",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 131,
+   "name": "Outdoor 24",
+   "cat": "Lifestyle",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 132,
+   "name": "Trace Sport Stars",
+   "cat": "Lifestyle",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 133,
+   "name": "Discovery",
+   "cat": "Documentary",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 134,
+   "name": "NatureTime",
+   "cat": "Documentary",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 135,
+   "name": "Real Crime",
+   "cat": "Documentary",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 136,
+   "name": "Investigation Discovery",
+   "cat": "Documentary",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 137,
+   "name": "HauntTV",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 138,
+   "name": "Love Pets",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 141,
+   "name": "Animal Planet",
+   "cat": "Documentary",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 143,
+   "name": "Discovery Turbo",
+   "cat": "Documentary",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 150,
+   "name": "BoxSets",
+   "cat": "Entertainment",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 151,
+   "name": "Fashion TV",
+   "cat": "Lifestyle",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 400,
+   "name": "Movies 4K Ultra HD",
+   "cat": "Movies",
+   "pkg": "Movies",
+   "on": [
+    "foxtel"
+   ],
+   "note": "4K"
+  },
+  {
+   "num": 401,
+   "name": "Movies Premiere",
+   "cat": "Movies",
+   "pkg": "Movies",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 402,
+   "name": "Movies Hits",
+   "cat": "Movies",
+   "pkg": "Movies",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 403,
+   "name": "Movies Family",
+   "cat": "Movies",
+   "pkg": "Movies",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 405,
+   "name": "Movies Action",
+   "cat": "Movies",
+   "pkg": "Movies",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 406,
+   "name": "Movies Comedy",
+   "cat": "Movies",
+   "pkg": "Movies",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 408,
+   "name": "Movies Romance",
+   "cat": "Movies",
+   "pkg": "Movies",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 409,
+   "name": "Movies Drama",
+   "cat": "Movies",
+   "pkg": "Movies",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 410,
+   "name": "Movies Greats",
+   "cat": "Movies",
+   "pkg": "Movies",
+   "on": [
+    "foxtel",
+    "binge"
+   ],
+   "note": ""
+  },
+  {
+   "num": 413,
+   "name": "British Cinema",
+   "cat": "Movies",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 414,
+   "name": "Aussie Classics",
+   "cat": "Movies",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 415,
+   "name": "PULP",
+   "cat": "Movies",
+   "pkg": "Movies",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 500,
+   "name": "Fox Sports News",
+   "cat": "Sports",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "kayo"
+   ],
+   "note": ""
+  },
+  {
+   "num": 501,
+   "name": "Fox Cricket",
+   "cat": "Sports",
+   "pkg": "Sports",
+   "on": [
+    "foxtel",
+    "kayo"
+   ],
+   "note": ""
+  },
+  {
+   "num": 502,
+   "name": "Fox League",
+   "cat": "Sports",
+   "pkg": "Sports",
+   "on": [
+    "foxtel",
+    "kayo"
+   ],
+   "note": ""
+  },
+  {
+   "num": 503,
+   "name": "Fox Sports 503",
+   "cat": "Sports",
+   "pkg": "Sports",
+   "on": [
+    "foxtel",
+    "kayo"
+   ],
+   "note": ""
+  },
+  {
+   "num": 504,
+   "name": "Fox Footy",
+   "cat": "Sports",
+   "pkg": "Sports",
+   "on": [
+    "foxtel",
+    "kayo"
+   ],
+   "note": ""
+  },
+  {
+   "num": 505,
+   "name": "Fox Sports 505",
+   "cat": "Sports",
+   "pkg": "Sports",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 506,
+   "name": "Fox Sports 506",
+   "cat": "Sports",
+   "pkg": "Sports",
+   "on": [
+    "foxtel",
+    "kayo"
+   ],
+   "note": ""
+  },
+  {
+   "num": 507,
+   "name": "Fox Sports 507",
+   "cat": "Sports",
+   "pkg": "Sports",
+   "on": [
+    "foxtel",
+    "kayo"
+   ],
+   "note": ""
+  },
+  {
+   "num": 509,
+   "name": "ESPN",
+   "cat": "Sports",
+   "pkg": "Sports",
+   "on": [
+    "foxtel",
+    "kayo",
+    "fetch"
+   ],
+   "note": ""
+  },
+  {
+   "num": 510,
+   "name": "ESPN2",
+   "cat": "Sports",
+   "pkg": "Sports",
+   "on": [
+    "foxtel",
+    "kayo",
+    "fetch"
+   ],
+   "note": ""
+  },
+  {
+   "num": 521,
+   "name": "Main Event",
+   "cat": "Sports",
+   "pkg": "Pay-per-view",
+   "on": [
+    "foxtel",
+    "kayo"
+   ],
+   "note": "UFC, boxing and AEW; rental charges apply"
+  },
+  {
+   "num": 522,
+   "name": "Sky Racing 1",
+   "cat": "Sports",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 527,
+   "name": "Sky Racing 2",
+   "cat": "Sports",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 528,
+   "name": "Sky Thoroughbred Central",
+   "cat": "Sports",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 529,
+   "name": "Racing.com",
+   "cat": "Sports",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel",
+    "kayo"
+   ],
+   "note": ""
+  },
+  {
+   "num": 591,
+   "name": "Fox Sports Ultra HD",
+   "cat": "Sports",
+   "pkg": "Sports",
+   "on": [
+    "foxtel"
+   ],
+   "note": "4K; selected events"
+  },
+  {
+   "num": 601,
+   "name": "News24 Weather",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 603,
+   "name": "News24 World",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 604,
+   "name": "Sky News",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": "Sky News (UK)"
+  },
+  {
+   "num": 606,
+   "name": "BBC News",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 608,
+   "name": "Fox News Channel",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 609,
+   "name": "CNN International",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 612,
+   "name": "MS NOW",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 613,
+   "name": "NBC News NOW",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 620,
+   "name": "CNBC",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 621,
+   "name": "Bloomberg Television",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 653,
+   "name": "CGTN",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 654,
+   "name": "CGTN Documentary",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 656,
+   "name": "NHK World",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 658,
+   "name": "GB News",
+   "cat": "News",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 717,
+   "name": "DreamWorks",
+   "cat": "Kids",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 801,
+   "name": "Trending",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 802,
+   "name": "Kids",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 803,
+   "name": "Club",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 804,
+   "name": "Retro",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 805,
+   "name": "CMC",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 806,
+   "name": "Max",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 807,
+   "name": "Australian Played",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 810,
+   "name": "Vevo 2K",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 811,
+   "name": "Vevo '90s",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 812,
+   "name": "Vevo '80s",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 813,
+   "name": "Vevo '70s",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 814,
+   "name": "Vevo Retro Rock",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 815,
+   "name": "Vevo Pop",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": 816,
+   "name": "Vevo Country",
+   "cat": "Music",
+   "pkg": "Foxtel Plus",
+   "on": [
+    "foxtel"
+   ],
+   "note": ""
+  },
+  {
+   "num": null,
+   "name": "beIN SPORTS 1",
+   "cat": "Sports",
+   "pkg": "Sports",
+   "on": [
+    "kayo",
+    "foxtel",
+    "bein"
+   ],
+   "note": "Kayo Premium now; Foxtel Sports from 8 Dec 2026"
+  },
+  {
+   "num": null,
+   "name": "beIN SPORTS 2",
+   "cat": "Sports",
+   "pkg": "Sports",
+   "on": [
+    "kayo",
+    "foxtel",
+    "bein"
+   ],
+   "note": "Kayo Premium now; Foxtel Sports from 8 Dec 2026"
+  },
+  {
+   "num": null,
+   "name": "beIN SPORTS 3",
+   "cat": "Sports",
+   "pkg": "Sports",
+   "on": [
+    "kayo",
+    "foxtel",
+    "bein"
+   ],
+   "note": "Kayo Premium now; Foxtel Sports from 8 Dec 2026"
+  }
+ ]
+}
