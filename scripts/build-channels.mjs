@@ -4,9 +4,9 @@
 // Sources: iptv-org (publicly available channels worldwide), Free-TV/IPTV (free-to-air and free ad-supported
 // channels), the free ad-supported services Samsung TV Plus, Pluto TV, Roku and Tubi (generated playlists), and
 // Matt Huisman's lists (i.mjh.nz: the networks' own free live streams) for Australia and New Zealand.
-// Australia's channels are exactly Matt Huisman's Australian list (i.mjh.nz/au/all/raw-tv.m3u8: free-to-air for
-// every city plus the 7plus, 9Now, 10 and SBS pop-up channels). Australian channels from every other source are
-// left out. (The app adds SKY Racing 1 and 2 itself.)
+// Australia's Matt Huisman list remains the preferred source; Free-TV/IPTV's additional Australian free channels
+// are now included as a fallback/supplement, with duplicate stream URLs discarded. Other countries continue to
+// use the existing source merge. (The app adds SKY Racing 1 and 2 itself.)
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -169,7 +169,7 @@ for (const file of m3us) {
       const m = /^#EXTVLCOPT:http-(user-agent|referrer)=(.*)$/.exec(l);
       if (m) meta[m[1] === 'referrer' ? 'rf' : 'ua'] = m[2];
     } else if (l && !l.startsWith('#') && meta) {
-      const homeElsewhere = !extra.home && countryOf(meta) === HOME;   // Australia comes only from its own list
+      const homeElsewhere = !extra.home && countryOf(meta) === HOME && file !== 'free-tv.m3u';   // Free-TV/IPTV may supplement Australia's preferred Matt Huisman list
       if (!homeElsewhere && !/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(l)) add({ ...meta, url: l });   // YouTube pages aren't streams a player can open
       meta = null;
     }
