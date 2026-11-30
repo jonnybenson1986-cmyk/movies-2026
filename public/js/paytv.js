@@ -8,9 +8,15 @@
   const FEATURED_FOXTEL = new Set([106, 108, 112, 114, 501, 502, 503, 504, 505, 506, 507, 509, 510]);
   const COLORS = { foxtel: '#e4002b', kayo: '#00d4a0', binge: '#4b1fff', stan: '#0072ce', fetch: '#00a3e0', bein: '#8b2fc9' };
   let directory = null;
-  const ready = fetch('/data/paytv-au.json').then(r => {
+  let userDirectory = { channels: [] };
+  const ready = Promise.all([fetch('/data/paytv-au.json'), fetch('/data/paytv-user-channels.json')]).then(async ([r, u]) => {
     if (!r.ok) throw new Error('Pay TV directory unavailable');
-    return r.json();
+    const data = await r.json();
+    if (u.ok) {
+      const extra = await u.json();
+      if (Array.isArray(extra.channels)) userDirectory = extra;
+    }
+    return data;
   }).then(data => {
     if (data.country !== 'Australia' || !Array.isArray(data.channels) || !data.channels.every(c =>
       typeof c.name === 'string' && Array.isArray(c.on) && c.on.length)) throw new Error('Invalid pay TV directory');
@@ -19,8 +25,9 @@
 
   const list = () => directory?.channels || [];
   const providers = () => directory?.providers || [];
+  const userChannels = () => userDirectory?.channels || [];
   const providerOf = id => providers().find(p => p.id === id) || { id, name: id, url: '#', note: '' };
-  const count = () => list().length;
+  const count = () => list().length + userChannels().length;
 
   const dot = id => `<i class="paytv-dot" style="background:${COLORS[id] || '#888'}"></i>`;
   // One small button per provider the channel lives on. These open the service itself, never a stream.
@@ -46,6 +53,17 @@
     </article>`;
   }
 
+  function userChannelHTML(channel, index) {
+    const name = String(channel.name || '');
+    const cat = String(channel.category || 'Entertainment');
+    const search = [name, cat, 'playlist personal stream'].join(' ').toLowerCase();
+    return '<article class="paytv-channel paytv-user-channel" data-search="' + esc(search) + '" data-cat="' + esc(cat) + '" data-on="personal">' +
+      '<span class="paytv-num">' + (index + 1) + '</span>' +
+      '<div class="paytv-body"><h3>' + esc(name) + '</h3><p>' + esc(cat) + ' · Your playlist</p>' +
+      '<div class="paytv-badges"><span class="paytv-badge">PDF playlist</span></div></div>' +
+      '<div class="paytv-actions"><span class="paytv-badge">Personal channel</span></div></article>';
+  }
+
   function providerHTML(p) {
     const n = p.count ?? 0;
     return `<a class="paytv-provider" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">
@@ -67,6 +85,7 @@
     const featured = list().filter(c => FEATURED_FOXTEL.has(c.num) && c.on.includes('foxtel'));
     const rows = featuredOnly ? featured : kayoOnly ? list().filter(c => c.on.includes('kayo')) : active ? list().filter(c => c.cat === active) : list();
     const kayo = list().filter(c => c.on.includes('kayo')).length;
+    const personal = userChannels();
     view.innerHTML = `<div class="page">
       <div class="page-head"><h1>Pay TV &amp; Kayo</h1><span class="count">${count()} channels · ${providers().length} services</span></div>
       <p class="australia-note">Every Australian subscription channel StreamBox knows about: Foxtel’s channel numbers, the Kayo live channels (Fox Sports, ESPN, Main Event) and the beIN SPORTS channels that joined Kayo Premium in November 2026. These channels are encrypted and subscription-only, so each one links to the provider’s own app or website — sign in there with your subscription. StreamBox does not carry, and does not link to, unauthorised restreams of them.</p>
@@ -86,7 +105,7 @@
         <a class="chip chip-accent" href="#australia">Australia · free-to-air</a>
       </div>
       <form class="movy-filters" id="paytvSearch"><label>Find a channel <input name="query" type="search" maxlength="80" placeholder="Name, number or package" autocomplete="off"></label></form>
-      <div class="paytv-list" id="paytvList">${rows.map(channelHTML).join('')}</div>
+      <div class="paytv-list" id="paytvList">${rows.map(channelHTML).join('')}${personal.length ? '<h2 class="paytv-user-heading">Your playlist · ' + personal.length + ' channels</h2>' + personal.map(userChannelHTML).join('') : ''}</div>
       <div class="empty" id="paytvEmpty" hidden>No matching channels.</div>
       <p class="movie-note">Kayo: ${kayo} live channels. Channel numbers are Foxtel’s and change when Foxtel reshuffles its line-up; the directory was last checked ${esc(directory.updated || '')}.</p>
     </div>`;
@@ -109,5 +128,5 @@
     view.querySelector('#paytvSearch').addEventListener('submit', event => { event.preventDefault(); apply(); });
   }
 
-  window.StreamBoxPayTV = { ready, render, list, providers, count, channelHTML };
+  window.StreamBoxPayTV = { ready, render, list, providers, count, channelHTML, userChannels };
 })();
