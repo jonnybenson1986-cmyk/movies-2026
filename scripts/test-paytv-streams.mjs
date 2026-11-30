@@ -63,7 +63,7 @@ async function probe(channel) {
     result.playlistStatus = 'PASS';
 
     // Resolve a variant playlist first if this is a master playlist.
-    const lines = text.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+    const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     let mediaPlaylistUrl = channel.url;
     const variantLine = lines.find((line, index) =>
       line.startsWith('#EXT-X-STREAM-INF') && lines.slice(index + 1).find(x => !x.startsWith('#'))
@@ -91,9 +91,9 @@ async function probe(channel) {
     }
 
     const playlistText = typeof mediaText === 'string' ? mediaText : text;
-    const segmentPath = playlistText.split(/\\r?\\n/)
+    const segmentPath = playlistText.split(/\r?\n/)
       .map(line => line.trim())
-      .find(line => line && !line.startsWith('#') && !/^https?:\\/\\//i.test(line) ? true : line && /^https?:\\/\\//i.test(line));
+      .find(line => line && !line.startsWith('#') && !/^https?:\/\//i.test(line) ? true : line && /^https?:\/\//i.test(line));
     if (!segmentPath) {
       result.detail = result.detail || 'Playlist loaded but contains no media segment URL';
       return result;
