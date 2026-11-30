@@ -149,12 +149,30 @@ const noCors = new Set(probe.noCors || []), dead = new Set(probe.dead || []);
 const upgrade = new Set(probe.upgrade || []);
 
 // Shared by both parsers. `raw` has name, url, group, quality?, tvgId?, logo?, ua?, rf?
+function auNameKey(name) {
+  const key = name.toLowerCase().replace(/\\s*\\([^)]*\\)/g, ' ').replace(/[^a-z0-9]/g, '');
+  return ({ abctv: 'abc', channel9: 'nine', channel31: 'c31melbourne', '10hd': '10', '10sydney': '10' })[key] || key;
+}
 function add({ name, url, group = '', quality = '', tvgId = '', logo = '', ua, rf, isPlaylist = false, cc = '', looseGroups = false }) {
   if (!url) return;
   const upgraded = upgrade.has(url);
   if (upgraded) url = url.replace(/^http:/, 'https:');
-  const key = /^https:\/\/jmp2\.uk\//.test(url) ? url.replace(/\.m3u8$/, '') : url;   // the same redirect, listed with and without .m3u8
+  const key = /^https:\/\/jmp2\\.uk\\//.test(url) ? url.replace(/\\.m3u8$/, '') : url;   // the same redirect, listed with and without .m3u8
   if (seen.has(key)) return;
+  // Keep one Australian listing per channel, not one per URL. The home playlist wins unless its stream
+  // was marked dead by the probe; in that case a working Free-TV/IPTV alternative replaces it.
+  if (cc === 'au') {
+    const nameKey = auNameKey(name);
+    const existing = channels.find(c => c.cc === 'au' && auNameKey(c.n) === nameKey);
+    if (existing) {
+      if (dead.has(existing.u) && !dead.has(url)) {
+        const fx = existing.fx;
+        Object.assign(existing, { n: name, u: url, ...(quality && { q: quality }), ...(tvgId && { t: tvgId }), ...(logo && { l: logo }), ...(fx && { fx }) });
+        seen.add(key);
+      }
+      return;
+    }
+  }
   seen.add(key);
   const known = g => (MERGE[g] || CATEGORIES.some(([c]) => c === g) || g === 'Entertainment' ? g : CATEGORIES.find(([, re]) => re.test(g))?.[0] || '');
   const category = (group && !/general|undefined/i.test(group) ? (looseGroups ? known(group) : group) : '')
