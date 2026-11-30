@@ -2076,6 +2076,19 @@
     if (status) status.textContent = movieUpdateText(e.detail);
   });
 
+  // Play a channel selected from the user-supplied Pay TV playlist.
+  window.addEventListener('streambox-play-user-channel', event => {
+    const channel = event.detail || {};
+    if (!channel.name || !channel.url) return;
+    const item = {
+      key: 'user-paytv:' + String(channel.name).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      type: 'live', name: channel.name, url: channel.url,
+      cat: channel.category || 'Entertainment', source: 'Your Pay TV playlist',
+      cc: '', payTv: 0
+    };
+    play(item, [item]);
+  });
+
   // ---------------------------------------------------------------- boot
   view.innerHTML = '<div class="spinner" style="margin:40vh auto"></div>';
   movy.checkProtection();
