@@ -1,0 +1,483 @@
+{
+  "title": "User-provided Pay TV channels",
+  "source": "Consolidated M3U Playlist.pdf",
+  "note": "Channel names only. Add an authorised HTTPS M3U/HLS stream address in StreamBox to enable playback.",
+  "channels": [
+    {
+      "name": "11 - Repretel",
+      "category": "Entertainment"
+    },
+    {
+      "name": "6 - Repretel",
+      "category": "Entertainment"
+    },
+    {
+      "name": "A&E HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "AMC",
+      "category": "Movies"
+    },
+    {
+      "name": "AMC HD",
+      "category": "Movies"
+    },
+    {
+      "name": "AXN",
+      "category": "Entertainment"
+    },
+    {
+      "name": "AZ click HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Adult Swim",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Animal Planet HD",
+      "category": "Documentary"
+    },
+    {
+      "name": "Antena 7- RD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Azcorazon",
+      "category": "Lifestyle"
+    },
+    {
+      "name": "BBC News",
+      "category": "News"
+    },
+    {
+      "name": "Baby First",
+      "category": "Kids"
+    },
+    {
+      "name": "CANAL 13 - NI",
+      "category": "Entertainment"
+    },
+    {
+      "name": "CDN2- RD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "CNNE",
+      "category": "News"
+    },
+    {
+      "name": "Canal 11 - GUA",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Canal 11 - HON",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Canal 12 - ESA",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Canal 12 - NI",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Canal 13 - PAN",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Canal 13-GUA",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Canal 14 - NIC",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Canal 19 ESA",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Canal 2 - PAN",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Canal 6 - ESA",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Canal 6 - NI",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Canal 7 HD CR",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Canal 8 - NIC",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Cartoonito",
+      "category": "Kids"
+    },
+    {
+      "name": "Claro Sports 2 SD",
+      "category": "Sports"
+    },
+    {
+      "name": "Comedy Central HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "DHE HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "DISC THEATHER HD",
+      "category": "Documentary"
+    },
+    {
+      "name": "Digital 15 - RD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Discovery Channel HD",
+      "category": "Documentary"
+    },
+    {
+      "name": "Discovery ID HD",
+      "category": "Documentary"
+    },
+    {
+      "name": "Discovery World HD",
+      "category": "Documentary"
+    },
+    {
+      "name": "Disney JR",
+      "category": "Kids"
+    },
+    {
+      "name": "E! Entertainment HD",
+      "category": "Lifestyle"
+    },
+    {
+      "name": "ELIM TV - ESA",
+      "category": "Entertainment"
+    },
+    {
+      "name": "ESPN 3",
+      "category": "Sports"
+    },
+    {
+      "name": "ESPN 4",
+      "category": "Sports"
+    },
+    {
+      "name": "ESPN 6 HD",
+      "category": "Sports"
+    },
+    {
+      "name": "ESPN HD",
+      "category": "Sports"
+    },
+    {
+      "name": "EURO Channel",
+      "category": "Entertainment"
+    },
+    {
+      "name": "EWTN",
+      "category": "Entertainment"
+    },
+    {
+      "name": "El Gourmet",
+      "category": "Lifestyle"
+    },
+    {
+      "name": "Europa HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "FUTV HD CR",
+      "category": "Sports"
+    },
+    {
+      "name": "FX",
+      "category": "Movies"
+    },
+    {
+      "name": "FX HD",
+      "category": "Movies"
+    },
+    {
+      "name": "Film & arts HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Fox Sport 3",
+      "category": "Sports"
+    },
+    {
+      "name": "France24",
+      "category": "News"
+    },
+    {
+      "name": "Golden",
+      "category": "Movies"
+    },
+    {
+      "name": "Golf Channel HD",
+      "category": "Sports"
+    },
+    {
+      "name": "Guatevision - GUA",
+      "category": "Entertainment"
+    },
+    {
+      "name": "H2",
+      "category": "Documentary"
+    },
+    {
+      "name": "HCH- HON",
+      "category": "Entertainment"
+    },
+    {
+      "name": "HOLA! TV HD",
+      "category": "Lifestyle"
+    },
+    {
+      "name": "HTV",
+      "category": "Music"
+    },
+    {
+      "name": "History HD",
+      "category": "Documentary"
+    },
+    {
+      "name": "Home & Health HD",
+      "category": "Lifestyle"
+    },
+    {
+      "name": "LIFE TIME",
+      "category": "Lifestyle"
+    },
+    {
+      "name": "Latin America Sport",
+      "category": "Sports"
+    },
+    {
+      "name": "MASTV - PAN",
+      "category": "Entertainment"
+    },
+    {
+      "name": "MTV 00s",
+      "category": "Music"
+    },
+    {
+      "name": "MTV 00s HD",
+      "category": "Music"
+    },
+    {
+      "name": "MTV 80s",
+      "category": "Music"
+    },
+    {
+      "name": "MTV HD",
+      "category": "Music"
+    },
+    {
+      "name": "MTV Hits",
+      "category": "Music"
+    },
+    {
+      "name": "MTV SIM HD",
+      "category": "Music"
+    },
+    {
+      "name": "Multicinema",
+      "category": "Movies"
+    },
+    {
+      "name": "NEXT - PAN",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Nat Geo HD",
+      "category": "Documentary"
+    },
+    {
+      "name": "National Geographic",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Nicarao TV",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Nick Jr",
+      "category": "Kids"
+    },
+    {
+      "name": "Nick SIM HD",
+      "category": "Kids"
+    },
+    {
+      "name": "PXTV",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Paramount HD",
+      "category": "Movies"
+    },
+    {
+      "name": "Pasiones HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "RCN Novelas",
+      "category": "Entertainment"
+    },
+    {
+      "name": "SEMILLITAS",
+      "category": "Entertainment"
+    },
+    {
+      "name": "SERTV - PAN",
+      "category": "Entertainment"
+    },
+    {
+      "name": "SPACE",
+      "category": "Movies"
+    },
+    {
+      "name": "SUYAPA TV",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Sembrador",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Sin Limites",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Sony Movies HD",
+      "category": "Movies"
+    },
+    {
+      "name": "Star TVE HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Studio Universal HD",
+      "category": "Movies"
+    },
+    {
+      "name": "Sun Channel",
+      "category": "Entertainment"
+    },
+    {
+      "name": "TBN Enlace",
+      "category": "Entertainment"
+    },
+    {
+      "name": "TCM",
+      "category": "Movies"
+    },
+    {
+      "name": "TNT",
+      "category": "Movies"
+    },
+    {
+      "name": "TNT HD",
+      "category": "Movies"
+    },
+    {
+      "name": "TNT Novelas",
+      "category": "Movies"
+    },
+    {
+      "name": "TNT Series",
+      "category": "Movies"
+    },
+    {
+      "name": "TNT Series HD",
+      "category": "Movies"
+    },
+    {
+      "name": "Teen Nick HD",
+      "category": "Kids"
+    },
+    {
+      "name": "Tele Antillas - RD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Telecentro - RD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Telemundo",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Telemundo HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Telesistema RD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Teleunion - RD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Teleuniverso - RD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Tigo Sports HD",
+      "category": "Sports"
+    },
+    {
+      "name": "UNIVERSAL CINEMA ESTE HD",
+      "category": "Movies"
+    },
+    {
+      "name": "UNIVERSAL COMEDY HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "UNIVERSAL CRIME HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "UNIVERSAL PREMIERE HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "UNIVERSAL PREMIERE O HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "UNIVERSAL REALITY HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "Univision HD",
+      "category": "Entertainment"
+    },
+    {
+      "name": "VENUS",
+      "category": "Entertainment"
+    },
+    {
+      "name": "VTV Canal 35 ESA",
+      "category": "Entertainment"
+    }
+  ]
+}
