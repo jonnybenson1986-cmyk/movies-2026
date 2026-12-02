@@ -10,6 +10,19 @@ A tiny, dependency-free Node server that lets the StreamBox web app play channel
 
 It does **not** get around region locks. A channel that's blocked in the proxy's country is still blocked, and it doesn't touch DRM or paid streams.
 
+## Deploy on Render (recommended for phones and TVs)
+
+The repository root now includes a Render Blueprint at `render.yaml`. In Render, choose **New → Blueprint**, connect this repository, and let Render create the `streambox-hls-gateway` web service. It uses a paid always-on Starter instance because free instances can sleep during playback. The Blueprint generates a private `PROXY_TOKEN` and restricts browser origins to the StreamBox site.
+
+After Render finishes deploying:
+
+1. Open the new service's **Environment** page and copy the generated `PROXY_TOKEN` value.
+2. Copy the service's public HTTPS address (for example, `https://streambox-hls-gateway.onrender.com`).
+3. In StreamBox open **Settings → Stream proxy**. Paste the HTTPS address and token, then Save.
+4. Confirm the proxy status is healthy. The app will route browser-incompatible channels through the gateway.
+
+Do not publish the token, place it in source code, or share it. If the StreamBox site hostname changes, update `ALLOWED_ORIGINS` in Render and redeploy. The gateway forwards only the streams you are authorised to access; it does not bypass DRM, subscriptions or regional restrictions.
+
 ## Run it
 
 ```bash
