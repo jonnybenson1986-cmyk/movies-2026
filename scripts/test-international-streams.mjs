@@ -26,7 +26,9 @@ async function check(name, url) {
     let lines = parsed.body.split(/\r?\n/).map(x => x.trim()).filter(x => x && !x.startsWith('#'));
     if (!lines.length) throw new Error('manifest has no media or child playlist URI');
     let child = new URL(lines[0], parsed.url).href;
-    if (new URL(child).pathname.toLowerCase().includes('.m3u8')) {
+    const proxiedChild = new URL(child);
+    const originalChild = proxiedChild.searchParams.get('u') || child;
+    if (new URL(originalChild).pathname.toLowerCase().includes('.m3u8')) {
       parsed = await manifest(child);
       lines = parsed.body.split(/\r?\n/).map(x => x.trim()).filter(x => x && !x.startsWith('#'));
       if (!lines.length) throw new Error('child manifest has no media URI');
