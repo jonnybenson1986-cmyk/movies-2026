@@ -189,6 +189,7 @@
       noCors: !!raw.nc,                     // live, but its server sends no CORS header (browsers can't read it)
       dead: !!raw.dd,                       // manifest answered 404/410 when probed
       payTv: raw.fx || 0,                   // its Foxtel channel number, for the channels in "Pay TV Australia"
+      freeIntl: !!raw.fi,                // curated free international broadcaster feeds
     };
   }
 
@@ -729,8 +730,9 @@
   // scripts/build-channels.mjs), in Foxtel's channel order. Foxtel's own channels aren't here: they have no free stream.
   function payTvChannels() {
     const seen = new Set();
-    return channels.filter(c => c.payTv && !c.isPlaylist && !(settings.hideBad && isBad(c)))
-      .sort((a, b) => a.payTv - b.payTv).filter(c => !seen.has(c.payTv) && seen.add(c.payTv));
+    return channels.filter(c => (c.payTv || c.freeIntl) && !c.isPlaylist && !(settings.hideBad && isBad(c)))
+      .sort((a, b) => (a.freeIntl ? 1 : 0) - (b.freeIntl ? 1 : 0) || a.payTv - b.payTv)
+      .filter(c => { const key = c.payTv ? 'foxtel:' + c.payTv : c.key; if (seen.has(key)) return false; seen.add(key); return true; });
   }
   // Guide: Australian networks' channels are in the Australian guide; the Samsung TV Plus ones (CNN, CNBC, Sky News...)
   // come from /api/paytv-guide, which trims Samsung's 14 MB guide to just these. Loaded the first time it's needed.
