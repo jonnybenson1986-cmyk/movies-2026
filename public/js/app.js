@@ -372,7 +372,7 @@
       catch (e) { console.warn('Australian guide failed', e); auGuideState = 'failed'; }
     }
     patchGuide();
-    if (location.hash.startsWith('#guide')) route();
+    if (location.hash.startsWith('#guide') || location.hash.startsWith('#paytv')) route();
   }
 
   // ---------------------------------------------------------------- TV guide page (Australia)
@@ -589,7 +589,21 @@
   // StreamBox does not embed, or link to, unauthorised restreams of subscription channels.
   const PAYTV_LINKS = QUICK_LINKS.filter(l => !['7plus Live', 'iptv-org'].includes(l.name));
   async function renderPayTV(arg) {
-    if (window.StreamBoxPayTV) { await window.StreamBoxPayTV.ready; window.StreamBoxPayTV.render(view, arg || ''); return; }
+    if (window.StreamBoxPayTV) {
+      await window.StreamBoxPayTV.ready;
+      const getGuide = name => {
+        const id = guide.byName.get(normName(name));
+        const programmes = id && guide.byId.get(id);
+        if (!programmes?.length) return null;
+        const now = Date.now();
+        return {
+          now: programmes.find(p => p.start <= now && p.stop > now) || null,
+          next: programmes.find(p => p.start > now) || null
+        };
+      };
+      window.StreamBoxPayTV.render(view, arg || '', { getGuide, guideState: auGuideState, city: settings.auGuide });
+      return;
+    }
     view.innerHTML = `<div class="page">
       <div class="page-head"><h1>Pay TV &amp; Streaming</h1><span class="count">Official services</span></div>
       <p class="movie-note">Open a provider’s official app or website and sign in with your subscription. StreamBox links to the services; it does not include pirated or unauthorised Foxtel, Kayo or other paid-channel restream URLs.</p>
