@@ -47,6 +47,21 @@ function rewriteManifest(body, finalUrl, endpoint, ctx) {
     catch { return line; }
   }).join("\n");
 }
+async function readLimited(stream, limit) {
+  const reader = stream.getReader();
+  const decoder = new TextDecoder();
+  let size = 0, output = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) { await reader.cancel(); throw new Error("HLS manifest too large"); }
+      output += decoder.decode(value, { stream: true });
+    }
+    return output + decoder.decode();
+  } finally { reader.releaseLock(); }
+}
 function response(status, message) {
   return new Response(message, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
 }
@@ -88,8 +103,9 @@ export default async (request) => {
   const type = upstream.headers.get("content-type") || "";
   const looksHls = /mpegurl|m3u8/i.test(type) || /\.m3u8(?:$|\?)/i.test(finalUrl.href);
   if (looksHls && upstream.ok && request.method !== "HEAD") {
-    const text = await upstream.text();
-    if (new TextEncoder().encode(text).byteLength > MAX_MANIFEST_BYTES) return response(502, "HLS manifest too large");
+    let text;
+    try { text = await readLimited(upstream.body, MAX_MANIFEST_BYTES); }
+    catch { return response(502, "HLS manifest too large or unreadable"); }
     if (text.trimStart().startsWith("#EXTM3U")) {
       const body = rewriteManifest(text, finalUrl.href, incoming.href, ctx);
       return new Response(body, { status: upstream.status, headers: {
