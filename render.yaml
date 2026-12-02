@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: streambox-hls-gateway
+    runtime: node
+    plan: starter
+    region: singapore
+    rootDir: proxy
+    buildCommand: echo "No build required"
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: PROXY_TOKEN
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: https://movies2026564.netlify.app
+      - key: MAX_CONNECTIONS
+        value: "60"
