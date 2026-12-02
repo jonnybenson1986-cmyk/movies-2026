@@ -66,3 +66,8 @@
   to = "https://github.com/jonnybenson1986-cmyk/movies-2026/releases/latest/download/StreamBox.apk"
   status = 302
   force = true
+
+# Same-site HLS gateway. Keeps playlist and segment requests on this Netlify site.
+[[edge_functions]]
+  function = "hls"
+  path = "/api/hls"
