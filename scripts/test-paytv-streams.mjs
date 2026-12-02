@@ -15,7 +15,7 @@ const concurrency = Math.max(1, Number(process.env.PAYTV_CONCURRENCY || 8));
 
 const source = await fs.readFile(input, 'utf8');
 const start = source.indexOf('const channels = ') + 'const channels = '.length;
-const end = source.indexOf('];\\n  // Secure pages', start) + 1;
+const end = source.indexOf('];', start) + 1;
 if (start < 'const channels = '.length || end <= start) {
   throw new Error('Could not find the embedded Pay TV channel list in ' + input);
 }
