@@ -1,0 +1,27 @@
+name: Test international streams through Netlify
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Wait for Netlify deploy and test HLS gateway
+        run: |
+          for attempt in $(seq 1 18); do
+            if [ "$(curl -fsS --max-time 10 "https://movies2026564.netlify.app/api/hls?health=1" || true)" = "ok" ]; then
+              break
+            fi
+            if [ "$attempt" = "18" ]; then
+              echo "Netlify HLS gateway did not become healthy"
+              exit 1
+            fi
+            sleep 10
+          done
+      - name: Check playlists and first media segments
+        run: node scripts/test-international-streams.mjs
