@@ -1,60 +1,42 @@
-# StreamBox stream proxy
+# StreamBox HLS gateway (Netlify)
 
-A tiny, dependency-free Node server that lets the StreamBox web app play channels a browser can't load on its own:
+StreamBox now includes a same-site HLS gateway as a Netlify Edge Function. It keeps the website and gateway on the existing Netlify site: no Render service, VPS, Cloudflare account or separate proxy host is required.
 
-| Problem | What the proxy does |
-|---|---|
-| The stream's server sends no CORS headers (most common failure) | Adds them |
-| The stream is plain `http://` and the app is on `https://` (browsers block that) | Serves it back over your https proxy |
-| The channel needs a specific `User-Agent` or `Referer` (browsers can't set those) | Sends the values from the playlist |
+## How it works
 
-It does **not** get around region locks. A channel that's blocked in the proxy's country is still blocked, and it doesn't touch DRM or paid streams.
+- Netlify serves the StreamBox static app from `public/`.
+- `netlify/edge-functions/hls.js` handles `/api/hls`.
+- HLS playlists are rewritten so child playlists, segments and key URIs also pass through `/api/hls`.
+- Video segment bodies are streamed through instead of being buffered in the app.
+- The function forwards byte-range requests and optional User-Agent / Referer values used by some playlists.
+- Private/local address literals, non-HTTP protocols and unsafe redirects are rejected.
 
-## Deploy on Render (recommended for phones and TVs)
+The app selects `/api/hls` automatically by default. In StreamBox, open Settings → Stream proxy and use **Netlify gateway** if you need to restore that setting. The gateway health check is `/api/hls?health=1`.
 
-The repository root now includes a Render Blueprint at `render.yaml`. In Render, choose **New → Blueprint**, connect this repository, and let Render create the `streambox-hls-gateway` web service. It uses a paid always-on Starter instance because free instances can sleep during playback. The Blueprint generates a private `PROXY_TOKEN` and restricts browser origins to the StreamBox site.
+## Deploy
 
-After Render finishes deploying:
+Push the repository changes and let the existing Netlify site build and deploy from GitHub. The build publishes `public/` and Netlify automatically discovers the Edge Function in `netlify/edge-functions/`. No separate service creation or environment variables are required.
 
-1. Open the new service's **Environment** page and copy the generated `PROXY_TOKEN` value.
-2. Copy the service's public HTTPS address (for example, `https://streambox-hls-gateway.onrender.com`).
-3. In StreamBox open **Settings → Stream proxy**. Paste the HTTPS address and token, then Save.
-4. Confirm the proxy status is healthy. The app will route browser-incompatible channels through the gateway.
+After deployment, open:
 
-Do not publish the token, place it in source code, or share it. If the StreamBox site hostname changes, update `ALLOWED_ORIGINS` in Render and redeploy. The gateway forwards only the streams you are authorised to access; it does not bypass DRM, subscriptions or regional restrictions.
+- `https://movies2026564.netlify.app/api/hls?health=1`
 
-## Run it
+A successful deployment should return `ok`. This checks that the Edge Function is deployed; it does not prove that a particular channel is available or authorised.
+
+## Important limits and playback notes
+
+This avoids an extra hosting bill, but it is not an unlimited streaming relay. Netlify applies Edge Function execution and invocation limits; the function has a 50 ms CPU execution budget per request and a 40-second response-header timeout. The upstream wait is network time, not CPU time. Large or unusual streams, long upstream stalls, host-side blocking, geoblocking, DRM, and subscription restrictions can still prevent playback. See [Netlify Edge Function limits](https://docs.netlify.com/build/edge-functions/limits/).
+
+The gateway only supports public HTTP(S) sources. It does not bypass DRM, paid subscriptions, region restrictions, or broadcaster access controls. Use only streams you are authorised to access. Private IP literals and local hostnames are blocked; as with any public URL-fetching gateway, do not treat it as a security boundary for untrusted users or arbitrary URLs.
+
+## Local development
+
+Use Netlify CLI to run the site and Edge Function locally:
 
 ```bash
-node proxy/server.mjs                          # http://localhost:8787
-ALLOWED_ORIGINS=https://your-site.netlify.app PROXY_TOKEN=pick-a-secret node proxy/server.mjs
+npx netlify dev
 ```
 
-| Variable | Meaning |
-|---|---|
-| `PORT` | default `8787` |
-| `ALLOWED_ORIGINS` | comma-separated site origins allowed to use the proxy |
-| `PROXY_TOKEN` | optional secret. Requests must carry `?k=<token>`, and StreamBox adds it for you |
-| `MAX_CONNECTIONS` | concurrent upstream requests, default `60` |
-| `ALLOW_PRIVATE=1` | **development only**: allow loopback/private upstream addresses |
+Then open `http://localhost:8888/api/hls?health=1`.
 
-Then in StreamBox: **Settings → Stream proxy**, paste the proxy's **https** URL (and the token), and Save. StreamBox checks `/health`, and from then on every channel is playable in the app. It tries the direct route first and uses the proxy only when needed.
-
-### Quickest try-out (desktop)
-```bash
-npm run proxy            # or: node proxy/server.mjs
-```
-In StreamBox: **Settings → Stream proxy → This computer → Save**. An https site may call a proxy on `localhost`, so this works with the deployed Netlify site too, in the same browser.
-
-### Using it from your phone
-The proxy has to be reachable from the internet over https. Easiest options:
-
-- **Docker on any host** (VPS, Fly.io, Render, Railway): `docker build -t streambox-proxy ./proxy` and run it with the variables above. Most hosts give you https automatically.
-- **Your own computer, temporarily:** run it locally and expose it with a tunnel such as `cloudflared tunnel --url http://localhost:8787`. Fine for a demo, but your computer must stay on.
-
-Video is a lot of traffic: every second you watch passes through the proxy. Check your host's bandwidth allowance and acceptable-use rules. Don't use serverless functions (Netlify/Vercel), which cap response size and time and generally disallow this kind of use.
-
-## Security
-- **SSRF protection:** the proxy refuses private, loopback, link-local and cloud-metadata addresses, checked at connect time (so DNS tricks don't work), including after redirects and for IPv6.
-- Only `http`/`https` URLs, at most 5 redirects, 15 s upstream timeout, 5 MB manifest limit, concurrency cap.
-- With no `PROXY_TOKEN` or `ALLOWED_ORIGINS` set the proxy is open to anyone who finds it, and it warns you at startup. **Set at least one before exposing it.**
+The older standalone Node proxy in `proxy/server.mjs` remains available for self-hosting, but it is no longer required for the Netlify deployment.
