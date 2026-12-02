@@ -14,12 +14,16 @@ const timeoutMs = Number(process.env.PAYTV_TIMEOUT_MS || 15000);
 const concurrency = Math.max(1, Number(process.env.PAYTV_CONCURRENCY || 8));
 
 const source = await fs.readFile(input, 'utf8');
-const match = source.match(/const channels = (\\[.*\\]);\\s*\\/\\/ Secure pages/s);
-if (!match) throw new Error('Could not find the embedded Pay TV channel list in ' + input);
-const channels = JSON.parse(match[1]).filter(c => !c.unavailable && /^https:\\/\\//i.test(c.url || ''));
-const skipped = JSON.parse(match[1]).length - channels.length;
+const start = source.indexOf('const channels = ') + 'const channels = '.length;
+const end = source.indexOf('];\\n  // Secure pages', start) + 1;
+if (start < 'const channels = '.length || end <= start) {
+  throw new Error('Could not find the embedded Pay TV channel list in ' + input);
+}
+const allChannels = JSON.parse(source.slice(start, end));
+const channels = allChannels.filter(c => !c.unavailable && typeof c.url === 'string' && c.url.startsWith('https://'));
+const skipped = allChannels.length - channels.length;
 if (!channels.length) {
-  console.error('No channels found in', input);
+  console.error('No secure playable channels found in', input);
   process.exit(1);
 }
 
