@@ -24,7 +24,7 @@
           ${c.webUrl ? '<button class="btn btn-more paytv-official" type="button" data-web-index="' + i + '">↗ Watch official</button>' : c.unavailable ? '<span class="paytv-badge">Unavailable</span>' : '<button class="btn btn-more paytv-play" type="button" data-play-index="' + i + '">▶ Play</button>'}
         </div>
       </article>`).join('');
-    view.innerHTML = `<div class="page"><div class="page-head"><h1>Pay TV &amp; Kayo</h1><span class="count">${safeChannels.length} channels · EPG ${options.guideState === 'ready' ? 'ready' : options.guideState === 'failed' ? 'unavailable' : 'loading'}</span></div><div class="paytv-list" id="paytvList">${rows}</div></div>`;
+    view.innerHTML = `<div class="page"><div class="page-head"><h1>Pay TV &amp; Kayo</h1><span class="count">${safeChannels.length} channels · EPG ${options.guideState === 'ready' ? 'ready' : options.guideState === 'failed' ? 'unavailable' : 'loading'}</span><a class="btn btn-more page-btn" href="#guide">Full TV Guide ↗</a></div><div class="paytv-list" id="paytvList">${rows}</div></div>`;
     view.querySelectorAll('[data-web-index]').forEach(button => button.addEventListener('click', () => {
       const channel = channels[Number(button.dataset.webIndex)];
       if (channel && channel.webUrl) window.open(channel.webUrl, '_blank', 'noopener,noreferrer');
