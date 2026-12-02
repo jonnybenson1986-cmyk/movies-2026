@@ -759,7 +759,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         view.innerHTML = `<div class="page">
       <div class="page-head"><h1>Countries</h1><span class="count">${shown.filter(g => g.cc).length} countries · ${total.toLocaleString()} channels</span>
         <input class="country-filter" id="countryFilter" type="search" placeholder="Find a country…" autocomplete="off"></div>
-      <div class="chips"><a class="chip chip-accent" href="#favourites">★ Favourites · ${favourites().length}</a><a class="chip chip-accent" href="#paytv-live">📡 Pay TV Australia · ${payTvChannels().length}</a><a class="chip chip-accent" href="#live">📺 All channels</a><a class="chip chip-accent" href="#guide">📅 TV Guide · Australia</a><a class="chip ${active ? '' : 'active'}" href="#countries">All areas</a>${areas.map(a => {
+      <div class="chips"><a class="chip chip-accent" href="#favourites">★ Favourites · ${favourites().length}</a><a class="chip chip-accent" href="#live">📺 All channels</a><a class="chip chip-accent" href="#guide">📅 TV Guide · Australia</a><a class="chip ${active ? '' : 'active'}" href="#countries">All areas</a>${areas.map(a => {
             const n = groups.filter(g => g.area === a).reduce((m, g) => m + g.channels.length, 0);
             return `<a class="chip ${a === active ? 'active' : ''}" href="#countries/${encodeURIComponent(a)}">${esc(a)} · ${n.toLocaleString()}</a>`;
         }).join('')}</div>
