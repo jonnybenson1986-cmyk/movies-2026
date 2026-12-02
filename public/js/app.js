@@ -752,7 +752,7 @@
       <div class="page-head"><h1>📡 Pay TV Australia</h1><span class="count">${list.length} channels</span>
         <a class="btn btn-more page-btn" href="#countries">All countries</a>
         ${list.length ? '<button class="btn btn-more" data-act="vlcpl" style="font-size:13px;padding:7px 14px">Play in VLC</button>' : ''}</div>
-      <p class="fav-note">Channels from Foxtel’s lineup, in Foxtel’s channel order, that their owners also stream free: news, SKY Racing and Racing.com, and more. Foxtel’s own channels (FOX8, Fox Sports, Showcase, Lifestyle and others) need a subscription: see <a href="#paytv">every Foxtel channel and where to watch it</a>.</p>
+      <p class="fav-note">Free streams from official broadcasters, plus channels in Foxtel’s lineup that their owners also stream free. International news feeds appear after the Australian Foxtel channels. Foxtel’s own channels (FOX8, Fox Sports, Showcase, Lifestyle and others) still need a subscription: see <a href="#paytv">every Foxtel channel and where to watch it</a>.</p>
       <div id="gridMount"></div>
     </div>`;
     mountGrid($('#gridMount'), list);
