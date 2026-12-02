@@ -153,7 +153,7 @@ function auNameKey(name) {
   const key = name.toLowerCase().replace(/\s*\([^)]*\)/g, ' ').replace(/[^a-z0-9]/g, '');
   return ({ abctv: 'abc', channel9: 'nine', channel31: 'c31melbourne', '10hd': '10', '10sydney': '10' })[key] || key;
 }
-function add({ name, url, group = '', quality = '', tvgId = '', logo = '', ua, rf, isPlaylist = false, cc = '', looseGroups = false }) {
+function add({ name, url, group = '', quality = '', tvgId = '', logo = '', ua, rf, isPlaylist = false, cc = '', looseGroups = false, freeIntl = false }) {
   if (!url) return;
   const upgraded = upgrade.has(url);
   if (upgraded) url = url.replace(/^http:/, 'https:');
@@ -186,6 +186,7 @@ function add({ name, url, group = '', quality = '', tvgId = '', logo = '', ua, r
     ...(cat !== 'Entertainment' && { c: cat }),
     ...(quality && { q: quality }),
     ...(source && { s: source }),
+    ...(freeIntl && { fi: 1, s: 'Nexonic IPTV' }),
     // Streams that need custom headers or plain http won't play inside an https web app
     // (unless the probe found the stream loads fine in a browser without them).
     ...((ua || rf) && !verified.has(url) && { h: 1 }),
@@ -227,7 +228,7 @@ for (const file of m3us) {
         country = extra.cc || (g in MJH_CC ? MJH_CC[g] : 'au');
         if (!(g in MJH_CC) && group && !/\(/.test(name)) name += ` (${group})`;   // (unless it already names its area)
       }
-      meta = { name, quality: title.match(/\((\d{3,4}p)\)/)?.[1] || '', group: extra.countryGroups || extra.mjh ? '' : group.split(';')[0], looseGroups: file !== 'iptv-org.m3u', tvgId: attr('tvg-id'), logo: attr('tvg-logo'),
+      meta = { name, quality: title.match(/\((\d{3,4}p)\)/)?.[1] || '', group: extra.countryGroups || extra.mjh ? '' : group.split(';')[0], looseGroups: file !== 'iptv-org.m3u', freeIntl: file === 'nexonic-free-international.m3u', tvgId: attr('tvg-id'), logo: attr('tvg-logo'),
         cc: /^[a-z]{2}$/.test(country) ? (country === 'uk' ? 'gb' : country) : '' };
     } else if (l.startsWith('#EXTVLCOPT') && meta && !extra.noHeaders) {
       const m = /^#EXTVLCOPT:http-(user-agent|referrer)=(.*)$/.exec(l);
