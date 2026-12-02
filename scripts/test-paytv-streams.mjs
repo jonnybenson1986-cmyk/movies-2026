@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Probe every channel in public/data/paytv-user-channels.json.
- * Checks playlist reachability and one media segment per channel.
+ * Probe secure, playable channels embedded in public/js/paytv.js.
+ * Checks playlist reachability and one media segment per channel; HTTP and unavailable entries are reported as skipped.
  * Run: npm run test:paytv
  */
 import fs from 'node:fs/promises';
@@ -9,12 +9,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const input = path.join(root, 'public/data/paytv-user-channels.json');
+const input = path.join(root, 'public/js/paytv.js');
 const timeoutMs = Number(process.env.PAYTV_TIMEOUT_MS || 15000);
 const concurrency = Math.max(1, Number(process.env.PAYTV_CONCURRENCY || 8));
 
-const source = JSON.parse(await fs.readFile(input, 'utf8'));
-const channels = source.channels || [];
+const source = await fs.readFile(input, 'utf8');
+const match = source.match(/const channels = (\\[.*\\]);\\s*\\/\\/ Secure pages/s);
+if (!match) throw new Error('Could not find the embedded Pay TV channel list in ' + input);
+const channels = JSON.parse(match[1]).filter(c => !c.unavailable && /^https:\\/\\//i.test(c.url || ''));
+const skipped = JSON.parse(match[1]).length - channels.length;
 if (!channels.length) {
   console.error('No channels found in', input);
   process.exit(1);
@@ -148,6 +151,6 @@ const report = {
 const reportPath = process.env.PAYTV_REPORT || path.join(root, 'paytv-stream-test-results.json');
 await fs.writeFile(reportPath, JSON.stringify(report, null, 2) + '\\n');
 console.log('\\nPay TV stream test summary');
-console.log(`Total: ${report.total} | Full pass: ${passed} | Playlist only: ${playlistOnly} | Failed: ${failed}`);
+console.log(`Tested: ${report.total} | Skipped (HTTP/unavailable): ${skipped} | Full pass: ${passed} | Playlist only: ${playlistOnly} | Failed: ${failed}`);
 console.log(`Detailed report: ${path.relative(root, reportPath)}`);
 if (failed > 0 || playlistOnly > 0) process.exitCode = 1;
