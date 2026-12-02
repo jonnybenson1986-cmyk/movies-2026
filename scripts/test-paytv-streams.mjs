@@ -147,6 +147,7 @@ const failed = results.length - passed - playlistOnly;
 const report = {
   testedAt: new Date().toISOString(),
   total: results.length,
+  skipped,
   passed,
   playlistOnly,
   failed,
