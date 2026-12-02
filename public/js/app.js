@@ -63,7 +63,9 @@
     get(key, fallback) { try { const v = localStorage.getItem('sb:' + key); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
     set(key, value) { try { localStorage.setItem('sb:' + key, JSON.stringify(value)); } catch { /* private mode */ } },
   };
-  const settings = Object.assign({ showAll: false, autoVlc: true, autoFullscreen: !!matchMedia?.('(pointer: coarse)').matches, hideBad: true, autoSkip: true, sources: [], guides: [], auGuide: 'Sydney', proxyUrl: '', proxyToken: '' }, store.get('settings', {}));
+  const settings = Object.assign({ showAll: false, autoVlc: true, autoFullscreen: !!matchMedia?.('(pointer: coarse)').matches, hideBad: true, autoSkip: true, sources: [], guides: [], auGuide: 'Sydney', proxyUrl: '/api/hls', proxyToken: '' }, store.get('settings', {}));
+  // The built-in Netlify Edge Function keeps the gateway on the same free Netlify site.
+  if (!settings.proxyUrl) settings.proxyUrl = '/api/hls';
   const saveSettings = () => store.set('settings', settings);
 
   // ---------------------------------------------------------------- state
@@ -103,14 +105,16 @@
   const directOK = ch => ch.type !== 'live' || (!ch.needsHeaders && (!PAGE_IS_HTTPS || ch.url.startsWith('https://')) && !(ch.noCors && !CORS_EXEMPT));
   const hasProxy = () => {
     try {
-      const u = new URL(settings.proxyUrl);
-      return u.protocol === 'https:' || !PAGE_IS_HTTPS || /^(localhost|127\.0\.0\.1)$/.test(u.hostname);
+      const u = new URL(settings.proxyUrl, location.href);
+      return u.origin === location.origin || u.protocol === 'https:' || !PAGE_IS_HTTPS || /^(localhost|127\.0\.0\.1)$/.test(u.hostname);
     } catch { return false; }
   };
   const isPlayable = ch => directOK(ch) || hasProxy();
   const proxiedUrl = item => {
     const q = (k, v) => (v ? `&${k}=${encodeURIComponent(v)}` : '');
-    return `${settings.proxyUrl.replace(/\/+$/, '')}/hls?u=${encodeURIComponent(item.url)}${q('ua', item.ua)}${q('rf', item.rf)}${q('k', settings.proxyToken)}`;
+    const base = settings.proxyUrl.replace(/\/+$/, '');
+    const endpoint = /\/api\/hls$/.test(base) ? base : `${base}/hls`;
+    return `${endpoint}?u=${encodeURIComponent(item.url)}${q('ua', item.ua)}${q('rf', item.rf)}${q('k', settings.proxyToken)}`;
   };
 
   // Channels that failed to play on this device are hidden for 12 hours (Settings can reset this)
@@ -1543,9 +1547,9 @@
         <h3>Channels</h3>
         <label><input type="checkbox" id="optShowAll" ${settings.showAll ? 'checked' : ''}> Show channels that only play in VLC (http:// or header-protected)</label>
         <label><input type="checkbox" id="optAutoVlc" ${settings.autoVlc ? 'checked' : ''}> On iPhone/Android, open those channels in VLC automatically</label>
-        <h3>Stream proxy (play every channel inside the app)</h3>
-        <p style="color:var(--muted)">Some channels can’t load in a browser (no CORS headers, plain http://, or required headers). A StreamBox proxy that you host fixes that. See <code>proxy/</code> in the repo. ${hasProxy() ? `<b style="color:var(--green)">Proxy set.</b>` : ''}</p>
-        <div class="form-row"><input type="url" id="proxyInput" placeholder="https://your-proxy.example.com" value="${esc(settings.proxyUrl)}"><button class="btn btn-more" data-act="localproxy" style="padding:8px 12px;font-size:13px" title="Run: npm run proxy">This computer</button></div>
+        <h3>Stream proxy (Netlify built-in)</h3>
+        <p style="color:var(--muted)">StreamBox uses its built-in Netlify HLS gateway at <code>/api/hls</code>. It stays on this Netlify site, so no separate server or proxy subscription is needed. Some sources may still block playback or exceed platform limits. ${hasProxy() ? `<b style="color:var(--green)">Gateway configured.</b>` : ''}</p>
+        <div class="form-row"><input type="url" id="proxyInput" placeholder="/api/hls (built in) or https://your-proxy.example.com" value="${esc(settings.proxyUrl)}"><button class="btn btn-more" data-act="localproxy" style="padding:8px 12px;font-size:13px" title="Use the built-in Netlify gateway">Netlify gateway</button></div>
         <div class="form-row"><input type="text" id="proxyToken" placeholder="Token (optional, if your proxy uses PROXY_TOKEN)" value="${esc(settings.proxyToken)}" autocomplete="off" spellcheck="false"><button class="btn btn-red" data-act="saveproxy" style="padding:8px 16px">Save</button>${hasProxy() ? '<button class="btn btn-more" data-act="clearproxy" style="padding:8px 16px">Remove</button>' : ''}</div>
         <label><input type="checkbox" id="optHideBad" ${settings.hideBad ? 'checked' : ''}> Hide channels that failed to play on this device (for 12 hours)</label>
         <label><input type="checkbox" id="optAutoSkip" ${settings.autoSkip ? 'checked' : ''}> When a channel won’t load, go to the next one by itself</label>
@@ -1590,12 +1594,13 @@
   }
 
   async function saveProxy(url, token) {
-    if (!/^https?:\/\//.test(url)) { toast('Proxy URL must start with https://'); return; }
+    const builtIn = url === '/api/hls';
+    if (!builtIn && !/^https?:\/\//.test(url)) { toast('Use /api/hls or an https:// proxy URL'); return; }
     const prev = { u: settings.proxyUrl, t: settings.proxyToken };
     settings.proxyUrl = url; settings.proxyToken = token;
     if (!hasProxy()) { Object.assign(settings, { proxyUrl: prev.u, proxyToken: prev.t }); toast('An https page needs an https:// proxy'); return; }
     try {
-      const res = await fetch(`${url}/health`);
+      const res = await fetch(builtIn ? `${url}?health=1` : `${url}/health`);
       if (!res.ok) throw new Error(res.status);
     } catch { Object.assign(settings, { proxyUrl: prev.u, proxyToken: prev.t }); toast('Couldn’t reach that proxy (is it running, and does it allow this site?)'); return; }
     saveSettings();
@@ -1700,7 +1705,7 @@
         window.StreamBoxMovyBrowser?.open(url || window.StreamBoxMovyBrowser.HOME, item.name);
       }
       else if (a === 'proxysetup') { closePlayer(); showSettings(); }
-      else if (a === 'localproxy') $('#proxyInput').value = 'http://localhost:8787';
+      else if (a === 'localproxy') $('#proxyInput').value = '/api/hls';
       else if (a === 'saveproxy') saveProxy($('#proxyInput').value.trim().replace(/\/+$/, ''), $('#proxyToken').value.trim());
       else if (a === 'clearproxy') { settings.proxyUrl = settings.proxyToken = ''; saveSettings(); toast('Proxy removed'); route(); showSettings(); }
       else if (a === 'resetbad') { Object.keys(bad).forEach(k => delete bad[k]); store.set('bad', bad); toast('Hidden channels restored'); route(); showSettings(); }
