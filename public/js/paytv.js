@@ -1,33 +1,113 @@
-/* StreamBox Pay TV playlist. */
+/* Australian pay TV directory: every Foxtel channel number and the Kayo live channels, each pointing at the
+   provider's own app or website. StreamBox stores no stream addresses for these channels: a subscription is the only
+   way to watch them, so the buttons open Foxtel, Kayo, BINGE, Stan Sport, Fetch or beIN rather than a player. */
 (() => {
   'use strict';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const channels = [{"name":"11 - Repretel","category":"Entertainment","url":"http://38.252.238.16:6102/play/a022/index.m3u8"},{"name":"6 - Repretel","category":"Entertainment","url":"http://38.252.238.16:6102/play/a021/index.m3u8"},{"name":"A&E HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a019/index.m3u8"},{"name":"AMC","category":"Movies","url":"http://38.252.238.16:6102/play/a00u/index.m3u8"},{"name":"AMC HD","category":"Movies","url":"http://38.252.238.16:6102/play/a01a/index.m3u8"},{"name":"AXN","category":"Entertainment","url":"http://38.252.238.16:6102/play/a00s/index.m3u8"},{"name":"AZ click HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01g/index.m3u8"},{"name":"Adult Swim","category":"Entertainment","url":"http://38.252.238.16:6102/play/a00h/index.m3u8"},{"name":"Animal Planet HD","category":"Documentary","url":"http://38.252.238.16:6102/play/a016/index.m3u8"},{"name":"Antena 7- RD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a005/index.m3u8"},{"name":"Azcorazon","category":"Lifestyle","url":"http://38.252.238.16:6102/play/a00j/index.m3u8"},{"name":"BBC News","category":"News","url":"http://38.252.238.16:6102/play/a00w/index.m3u8"},{"name":"Baby First","category":"Kids","url":"http://38.252.238.16:6102/play/a025/index.m3u8"},{"name":"CANAL 13 - NI","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01w/index.m3u8"},{"name":"CDN2- RD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01t/index.m3u8"},{"name":"CNNE","category":"News","url":"http://38.252.238.16:6102/play/a00v/index.m3u8"},{"name":"Canal 11 - GUA","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01m/index.m3u8"},{"name":"Canal 11 - HON","category":"Entertainment","url":"http://38.252.238.16:6102/play/a003/index.m3u8"},{"name":"Canal 12 - ESA","category":"Entertainment","url":"http://38.252.238.16:6102/play/a010/index.m3u8"},{"name":"Canal 12 - NI","category":"Entertainment","url":"http://38.252.238.16:6102/play/a007/index.m3u8"},{"name":"Canal 13 - PAN","category":"Entertainment","url":"http://38.252.238.16:6102/play/a008/index.m3u8"},{"name":"Canal 13-GUA","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01l/index.m3u8"},{"name":"Canal 14 - NIC","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01r/index.m3u8"},{"name":"Canal 19 ESA","category":"Entertainment","url":"http://38.252.238.16:6102/play/a024/index.m3u8"},{"name":"Canal 2 - PAN","category":"Entertainment","url":"http://38.252.238.16:6102/play/a009/index.m3u8"},{"name":"Canal 6 - ESA","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01n/index.m3u8"},{"name":"Canal 6 - NI","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01v/index.m3u8"},{"name":"Canal 7 HD CR","category":"Entertainment","url":"http://38.252.238.16:6102/play/a013/index.m3u8"},{"name":"Canal 8 - NIC","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01q/index.m3u8"},{"name":"Cartoonito","category":"Kids","url":"http://38.252.238.16:6102/play/a00d/index.m3u8"},{"name":"Claro Sports 2 SD","category":"Sports","url":"http://38.252.238.16:6102/play/a02c/index.m3u8"},{"name":"Comedy Central HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a02v/index.m3u8"},{"name":"DHE HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01f/index.m3u8"},{"name":"DISC THEATHER HD","category":"Documentary","url":"http://38.252.238.16:6102/play/a02s/index.m3u8"},{"name":"Digital 15 - RD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01s/index.m3u8"},{"name":"Discovery Channel HD","category":"Documentary","url":"http://38.252.238.16:6102/play/a03b/index.m3u8"},{"name":"Discovery ID HD","category":"Documentary","url":"http://38.252.238.16:6102/play/a03f/index.m3u8"},{"name":"Discovery World HD","category":"Documentary","url":"http://38.252.238.16:6102/play/a03c/index.m3u8"},{"name":"Disney JR","category":"Kids","url":"http://38.252.238.16:6102/play/a00e/index.m3u8"},{"name":"E! Entertainment HD","category":"Lifestyle","url":"http://38.252.238.16:6102/play/a017/index.m3u8"},{"name":"ELIM TV - ESA","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01k/index.m3u8"},{"name":"ESPN 3","category":"Sports","url":"http://38.252.238.16:6102/play/a02d/index.m3u8"},{"name":"ESPN 4","category":"Sports","url":"http://38.252.238.16:6102/play/a03h/index.m3u8"},{"name":"ESPN 6 HD","category":"Sports","url":"http://38.252.238.16:6102/play/a037/index.m3u8"},{"name":"ESPN HD","category":"Sports","url":"http://38.252.238.16:6102/play/a034/index.m3u8"},{"name":"EURO Channel","category":"Entertainment","url":"http://38.252.238.16:6102/play/a028/index.m3u8"},{"name":"EWTN","category":"Entertainment","url":"http://38.252.238.16:6102/play/a00z/index.m3u8"},{"name":"El Gourmet","category":"Lifestyle","url":"http://38.252.238.16:6102/play/a02a/index.m3u8"},{"name":"Europa HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01d/index.m3u8"},{"name":"FUTV HD CR","category":"Sports","url":"http://38.252.238.16:6102/play/a033/index.m3u8"},{"name":"FX","category":"Movies","url":"http://38.252.238.16:6102/play/a026/index.m3u8"},{"name":"FX HD","category":"Movies","url":"http://38.252.238.16:6102/play/a01c/index.m3u8"},{"name":"Film & arts HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a018/index.m3u8"},{"name":"Fox Sport 3","category":"Sports","url":"http://38.252.238.16:6102/play/a00p/index.m3u8"},{"name":"France24","category":"News","url":"http://38.252.238.16:6102/play/a00x/index.m3u8"},{"name":"Golden","category":"Movies","url":"http://38.252.238.16:6102/play/a02k/index.m3u8"},{"name":"Golf Channel HD","category":"Sports","url":"http://38.252.238.16:6102/play/a01i/index.m3u8"},{"name":"Guatevision - GUA","category":"Entertainment","url":"http://38.252.238.16:6102/play/a002/index.m3u8"},{"name":"H2","category":"Documentary","url":"http://38.252.238.16:6102/play/a029/index.m3u8"},{"name":"HCH- HON","category":"Entertainment","url":"http://38.252.238.16:6102/play/a00a/index.m3u8"},{"name":"HOLA! TV HD","category":"Lifestyle","url":"http://38.252.238.16:6102/play/a02u/index.m3u8"},{"name":"HTV","category":"Music","url":"http://38.252.238.16:6102/play/a02j/index.m3u8"},{"name":"History HD","category":"Documentary","url":"http://38.252.238.16:6102/play/a010/index.m3u8"},{"name":"Home & Health HD","category":"Lifestyle","url":"http://38.252.238.16:6102/play/a02t/index.m3u8"},{"name":"LIFE TIME","category":"Lifestyle","url":"http://38.252.238.16:6102/play/a00o/index.m3u8"},{"name":"Latin America Sport","category":"Sports","url":"http://38.252.238.16:6102/play/a02g/index.m3u8"},{"name":"MASTV - PAN","category":"Entertainment","url":"http://38.252.238.16:6102/play/a020/index.m3u8"},{"name":"MTV 00s","category":"Music","url":"http://38.252.238.16:6102/play/a02i/index.m3u8"},{"name":"MTV 00s HD","category":"Music","url":"http://38.252.238.16:6102/play/a02x/index.m3u8"},{"name":"MTV 80s","category":"Music","url":"http://38.252.238.16:6102/play/a00r/index.m3u8"},{"name":"MTV HD","category":"Music","url":"http://38.252.238.16:6102/play/a012/index.m3u8"},{"name":"MTV Hits","category":"Music","url":"http://38.252.238.16:6102/play/a00q/index.m3u8"},{"name":"MTV SIM HD","category":"Music","url":"http://38.252.238.16:6102/play/a02w/index.m3u8"},{"name":"Multicinema","category":"Movies","url":"http://38.252.238.16:6102/play/a02m/index.m3u8"},{"name":"NEXT - PAN","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01z/index.m3u8"},{"name":"Nat Geo HD","category":"Documentary","url":"http://38.252.238.16:6102/play/a038/index.m3u8"},{"name":"National Geographic","category":"Entertainment","url":"http://38.252.238.16:6102/play/a00n/index.m3u8"},{"name":"Nicarao TV","category":"Entertainment","url":"http://38.252.238.16:6102/play/a00f/index.m3u8"},{"name":"Nick Jr","category":"Kids","url":"http://38.252.238.16:6102/play/a00c/index.m3u8"},{"name":"Nick SIM HD","category":"Kids","url":"http://38.252.238.16:6102/play/a02q/index.m3u8"},{"name":"PXTV","category":"Entertainment","url":"http://38.252.238.16:6102/play/a02f/index.m3u8"},{"name":"Paramount HD","category":"Movies","url":"http://38.252.238.16:6102/play/a039/index.m3u8"},{"name":"Pasiones HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a03d/index.m3u8"},{"name":"RCN Novelas","category":"Entertainment","url":"http://38.252.238.16:6102/play/a027/index.m3u8"},{"name":"SEMILLITAS","category":"Entertainment","url":"http://38.252.238.16:6102/play/a00g/index.m3u8"},{"name":"SERTV - PAN","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01j/index.m3u8"},{"name":"SPACE","category":"Movies","url":"http://38.252.238.16:6102/play/a00k/index.m3u8"},{"name":"SUYAPA TV","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01p/index.m3u8"},{"name":"Sembrador","category":"Entertainment","url":"http://38.252.238.16:6102/play/a02n/index.m3u8"},{"name":"Sin Limites","category":"Entertainment","url":"http://38.252.238.16:6102/play/a02h/index.m3u8"},{"name":"Sony Movies HD","category":"Movies","url":"http://38.252.238.16:6102/play/a01e/index.m3u8"},{"name":"Star TVE HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01h/index.m3u8"},{"name":"Studio Universal HD","category":"Movies","url":"http://38.252.238.16:6102/play/a015/index.m3u8"},{"name":"Sun Channel","category":"Entertainment","url":"http://38.252.238.16:6102/play/a02b/index.m3u8"},{"name":"TBN Enlace","category":"Entertainment","url":"http://38.252.238.16:6102/play/a00y/index.m3u8"},{"name":"TCM","category":"Movies","url":"http://38.252.238.16:6102/play/a02l/index.m3u8"},{"name":"TNT","category":"Movies","url":"http://38.252.238.16:6102/play/a00t/index.m3u8"},{"name":"TNT HD","category":"Movies","url":"http://38.252.238.16:6102/play/a02r/index.m3u8"},{"name":"TNT Novelas","category":"Movies","url":"http://38.252.238.16:6102/play/a00m/index.m3u8"},{"name":"TNT Series","category":"Movies","url":"http://38.252.238.16:6102/play/a00l/index.m3u8"},{"name":"TNT Series HD","category":"Movies","url":"http://38.252.238.16:6102/play/a03a/index.m3u8"},{"name":"Teen Nick HD","category":"Kids","url":"http://38.252.238.16:6102/play/a014/index.m3u8"},{"name":"Tele Antillas - RD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a004/index.m3u8"},{"name":"Telecentro - RD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01x/index.m3u8"},{"name":"Telemundo","category":"Entertainment","url":"http://38.252.238.16:6102/play/a00i/index.m3u8"},{"name":"Telemundo HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01b/index.m3u8"},{"name":"Telesistema RD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a006/index.m3u8"},{"name":"Teleunion - RD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01y/index.m3u8"},{"name":"Teleuniverso - RD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a01u/index.m3u8"},{"name":"Tigo Sports HD","category":"Sports","url":"http://38.252.238.16:6102/play/a02p/index.m3u8"},{"name":"UNIVERSAL CINEMA ESTE HD","category":"Movies","url":"http://38.252.238.16:6102/play/a03g/index.m3u8"},{"name":"UNIVERSAL COMEDY HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a032/index.m3u8"},{"name":"UNIVERSAL CRIME HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a031/index.m3u8"},{"name":"UNIVERSAL PREMIERE HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a02y/index.m3u8"},{"name":"UNIVERSAL PREMIERE O HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a02z/index.m3u8"},{"name":"UNIVERSAL REALITY HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a030/index.m3u8"},{"name":"Univision HD","category":"Entertainment","url":"http://38.252.238.16:6102/play/a03e/index.m3u8"},{"name":"VENUS","category":"Entertainment","url":"http://38.252.238.16:6102/play/a02o/index.m3u8"},{"name":"VTV Canal 35 ESA","category":"Entertainment","url":"http://38.252.238.16:6102/play/a023/index.m3u8"},{"name":"ABC TV","category":"Free-to-air","url":"https://c.mjh.nz/abc-nsw.m3u8","source":"ARIA Australia channel list"},{"name":"ABC Entertains","category":"Free-to-air","url":"https://c.mjh.nz/abc-me.m3u8","source":"ARIA Australia channel list"},{"name":"ABC Kids","category":"Kids","url":"https://c.mjh.nz/abc-kids.m3u8","source":"ARIA Australia channel list"},{"name":"ABC Family","category":"Free-to-air","url":"https://c.mjh.nz/abc-tv-plus.m3u8","source":"ARIA Australia channel list"},{"name":"ABC News","category":"News","url":"https://c.mjh.nz/abc-news.m3u8","source":"ARIA Australia channel list"},{"name":"TVSN","category":"Shopping","url":"https://tvsnhlslivetest.akamaized.net/hls/live/2034711/TVSN-MSL4/master.m3u8","source":"ARIA Australia channel list"},{"name":"SBS","category":"Free-to-air","unavailable":true,"webUrl":"https://www.sbs.com.au/ondemand/tv-program/sbs-live-stream"},{"name":"SBS2","category":"Free-to-air","unavailable":true,"webUrl":"https://www.sbs.com.au/ondemand/tv-program/sbs2-live-stream/1726825539595"},{"name":"SBS World Watch","category":"News","unavailable":true,"webUrl":"https://www.sbs.com.au/ondemand/live"},{"name":"SBS World Movie","category":"Movies","unavailable":true,"webUrl":"https://www.sbs.com.au/ondemand/live"},{"name":"SBS Food","category":"Lifestyle","unavailable":true,"webUrl":"https://www.sbs.com.au/ondemand/tv-program/sbs-food-live-stream/1726825539596"},{"name":"NITV","category":"Free-to-air","unavailable":true,"webUrl":"https://www.sbs.com.au/ondemand/live"},{"name":"Network 10","category":"Free-to-air","unavailable":true,"webUrl":"https://10.com.au/live/ten"},{"name":"10 Drama","category":"Entertainment","unavailable":true,"webUrl":"https://10.com.au/live/10play"},{"name":"10 Comedy","category":"Entertainment","unavailable":true,"webUrl":"https://10.com.au/live/10play"},{"name":"Nickelodeon","category":"Kids","unavailable":true,"webUrl":"https://10.com.au/live/10play"},{"name":"You TV","category":"Entertainment","unavailable":true},{"name":"Gecko","category":"Entertainment","unavailable":true},{"name":"7 Network","category":"Free-to-air","unavailable":true,"webUrl":"https://7plus.com.au/live-tv"},{"name":"7two","category":"Entertainment","unavailable":true,"webUrl":"https://7plus.com.au/live-tv"},{"name":"7mate","category":"Entertainment","unavailable":true,"webUrl":"https://7plus.com.au/live-tv"},{"name":"7flix","category":"Movies","unavailable":true,"webUrl":"https://7plus.com.au/live-tv"},{"name":"7bravo","category":"Entertainment","unavailable":true,"webUrl":"https://7plus.com.au/live-tv"},{"name":"Racing.com","category":"Sports","unavailable":true},{"name":"9 Network","category":"Free-to-air","unavailable":true,"webUrl":"https://www.9now.com.au/live/channel-9"},{"name":"9Go!","category":"Entertainment","unavailable":true,"webUrl":"https://www.9now.com.au/live/go"},{"name":"9Gem","category":"Entertainment","unavailable":true,"webUrl":"https://www.9now.com.au/live/gem"},{"name":"9Life","category":"Lifestyle","unavailable":true,"webUrl":"https://www.9now.com.au/live/life"},{"name":"9Rush","category":"Entertainment","unavailable":true,"webUrl":"https://www.9now.com.au/live/rush"},{"name":"Comedy","category":"Entertainment","unavailable":true},{"name":"Lifestyle","category":"Lifestyle","unavailable":true},{"name":"Showcase","category":"Entertainment","unavailable":true},{"name":"Fox8","category":"Entertainment","unavailable":true},{"name":"Fox Sports 501","category":"Sports","unavailable":true},{"name":"Fox Sports 502","category":"Sports","unavailable":true},{"name":"Fox Sports 503","category":"Sports","unavailable":true},{"name":"Fox Sports 504","category":"Sports","unavailable":true},{"name":"Fox Sports 505","category":"Sports","unavailable":true},{"name":"Fox Sports 506","category":"Sports","unavailable":true},{"name":"Fox Sports 507","category":"Sports","unavailable":true},{"name":"ESPN","category":"Sports","unavailable":true},{"name":"ESPN 2","category":"Sports","unavailable":true},{"name":"BBC First","category":"Entertainment","unavailable":true},{"name":"10 +1","category":"Free-to-air","unavailable":true},{"name":"beIN Sports 1","category":"Sports","unavailable":true},{"name":"beIN Sports 2","category":"Sports","unavailable":true}];
-  const ready = Promise.resolve();
-  function render(view, _category, options = {}) {
-    const rows = channels.map((c, i) => {
-      const guide = typeof options.getGuide === 'function' ? options.getGuide(c.name) : null;
-      const at = p => p ? new Date(p.start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-      const guideHTML = guide?.now || guide?.next
-        ? `<div class="paytv-epg"><span>NOW · ${esc(guide.now?.title || 'No current listing')}</span>${guide.next ? `<small>NEXT · ${esc(at(guide.next))} · ${esc(guide.next.title || 'To be announced')}</small>` : ''}</div>`
-        : `<div class="paytv-epg paytv-epg-empty">${options.guideState === 'loading' ? 'Loading programme guide…' : 'No programme listing for this channel'}</div>`;
-      return `
-      <article class="paytv-channel paytv-user-channel" data-search="${esc((c.name + ' ' + (c.category || '')).toLowerCase())}">
-        <span class="paytv-num">${i + 1}</span>
-        <div class="paytv-body"><h3>${esc(c.name)}</h3><p>${esc(c.category || 'Entertainment')}${c.reason ? ' · ' + esc(c.reason) : c.unavailable ? ' · Listed as not working in source' : ''}</p>${guideHTML}</div>
-        <div class="paytv-actions">
-          ${c.webUrl ? '<button class="btn btn-more paytv-official" type="button" data-web-index="' + i + '">↗ Watch official</button>' : c.unavailable ? '<span class="paytv-badge">Unavailable</span>' : '<button class="btn btn-more paytv-play" type="button" data-play-index="' + i + '">▶ Play</button>'}
-        </div>
-      </article>`).join('');
-    view.innerHTML = `<div class="page"><div class="page-head"><h1>Pay TV &amp; Kayo</h1><span class="count">${channels.length} channels · EPG ${options.guideState === 'ready' ? 'ready' : options.guideState === 'failed' ? 'unavailable' : 'loading'}</span><a class="btn btn-more page-btn" href="#guide">Full TV Guide ↗</a></div><div class="paytv-list" id="paytvList">${rows}</div></div>`;
-    view.querySelectorAll('[data-web-index]').forEach(button => button.addEventListener('click', () => {
-      const channel = channels[Number(button.dataset.webIndex)];
-      if (channel && channel.webUrl) window.open(channel.webUrl, '_blank', 'noopener,noreferrer');
-    }));
-    view.querySelectorAll('[data-play-index]').forEach(button => button.addEventListener('click', () => {
-      const channel = channels[Number(button.dataset.playIndex)];
-      if (channel && channel.url) window.dispatchEvent(new CustomEvent('streambox-play-user-channel', { detail: channel }));
-    }));
+  const CATS = ['Sports', 'News', 'Movies', 'Entertainment', 'Documentary', 'Lifestyle', 'Kids', 'Music'];
+  const FEATURED_FOXTEL = new Set([106, 108, 112, 114, 501, 502, 503, 504, 505, 506, 507, 509, 510]);
+  const COLORS = { foxtel: '#e4002b', kayo: '#00d4a0', binge: '#4b1fff', stan: '#0072ce', fetch: '#00a3e0', bein: '#8b2fc9' };
+  let directory = null;
+  const ready = fetch('/data/paytv-au.json').then(r => {
+    if (!r.ok) throw new Error('Pay TV directory unavailable');
+    return r.json();
+  }).then(data => {
+    if (data.country !== 'Australia' || !Array.isArray(data.channels) || !data.channels.every(c =>
+      typeof c.name === 'string' && Array.isArray(c.on) && c.on.length)) throw new Error('Invalid pay TV directory');
+    directory = data;
+  }).catch(() => {});
+
+  const list = () => directory?.channels || [];
+  const providers = () => directory?.providers || [];
+  const providerOf = id => providers().find(p => p.id === id) || { id, name: id, url: '#', note: '' };
+  const count = () => list().length;
+
+  const dot = id => `<i class="paytv-dot" style="background:${COLORS[id] || '#888'}"></i>`;
+  // One small button per provider the channel lives on. These open the service itself, never a stream.
+  const watchButtons = channel => channel.on.map(id => {
+    const p = providerOf(id);
+    return `<a class="btn btn-more paytv-watch" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${dot(id)}${esc(p.name)}</a>`;
+  }).join('');
+
+  function channelHTML(channel) {
+    const badges = channel.on.map(id => `<span class="paytv-badge">${esc(providerOf(id).name)}</span>`).join('');
+    // The search text is built here, not read back from the markup: the provider buttons say "Foxtel", which would
+    // otherwise make "fox" match every channel.
+    const alias = channel.num >= 501 && channel.num <= 507 ? `Fox Sports ${channel.num}` : channel.num === 510 ? 'ESPN 2' : '';
+    const search = [channel.name, channel.num ?? '', channel.cat, channel.pkg, channel.note, alias].join(' ').toLowerCase();
+    return `<article class="paytv-channel" data-search="${esc(search)}" data-cat="${esc(channel.cat)}" data-on="${esc(channel.on.join(' '))}">
+      <span class="paytv-num">${channel.num ?? '—'}</span>
+      <div class="paytv-body">
+        <h3>${esc(channel.name)}${channel.note ? ` <small>${esc(channel.note)}</small>` : ''}</h3>
+        <p>${esc(channel.cat)}${channel.pkg ? ` · ${esc(channel.pkg)}` : ''}${channel.num ? '' : ' · no Foxtel number'}</p>
+        <div class="paytv-badges">${badges}</div>
+      </div>
+      <div class="paytv-actions">${watchButtons(channel)}</div>
+    </article>`;
   }
-  window.StreamBoxPayTV = { ready, render, list: () => channels, count: () => channels.length };
+
+  function providerHTML(p) {
+    const n = p.count ?? 0;
+    return `<a class="paytv-provider" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">
+      <span class="paytv-provider-name">${dot(p.id)}${esc(p.name)}</span>
+      <small>${n ? `${n} channel${n === 1 ? '' : 's'}` : 'Live events, no linear channels'}</small>
+      <p>${esc(p.note || '')}</p>
+    </a>`;
+  }
+
+  function render(view, arg) {
+    if (!directory) {
+      view.innerHTML = '<div class="page"><div class="empty">Couldn’t load the Pay TV directory. Please reload to try again.</div></div>';
+      return;
+    }
+    const wanted = String(arg || '').toLowerCase();
+    const featuredOnly = wanted === 'featured';
+    const kayoOnly = wanted === 'kayo';
+    const active = CATS.find(c => c.toLowerCase() === wanted) || '';
+    const featured = list().filter(c => FEATURED_FOXTEL.has(c.num) && c.on.includes('foxtel'));
+    const rows = featuredOnly ? featured : kayoOnly ? list().filter(c => c.on.includes('kayo')) : active ? list().filter(c => c.cat === active) : list();
+    const kayo = list().filter(c => c.on.includes('kayo')).length;
+    view.innerHTML = `<div class="page">
+      <div class="page-head"><h1>Pay TV &amp; Kayo</h1><span class="count">${count()} channels · ${providers().length} services</span></div>
+      <p class="australia-note">Every Australian subscription channel StreamBox knows about: Foxtel’s channel numbers, the Kayo live channels (Fox Sports, ESPN, Main Event) and the beIN SPORTS channels that joined Kayo Premium in November 2026. These channels are encrypted and subscription-only, so each one links to the provider’s own app or website — sign in there with your subscription. StreamBox does not carry, and does not link to, unauthorised restreams of them.</p>
+      <div class="paytv-providers">${providers().map(providerHTML).join('')}</div>
+      <section class="paytv-kodi" aria-labelledby="kayoKodiTitle">
+        <h2 id="kayoKodiTitle">Kayo Sports · Kodi Live TV setup</h2>
+        <p>Legacy Matt Huisman Kodi playlist and programme guide. These links are for Kodi with the Kayo Sports add-on and an authorised Kayo account; the playlist uses Kodi-specific pvr:// entries and cannot be played directly by StreamBox or a normal M3U player.</p>
+        <p><b>Playlist (M3U)</b><br><a href="http://i.mjh.nz/au/Kayo/kodi.m3u8" target="_blank" rel="noopener noreferrer">http://i.mjh.nz/au/Kayo/kodi.m3u8</a></p>
+        <p><b>Programme guide (EPG)</b><br><a href="http://i.mjh.nz/au/Kayo/epg.xml" target="_blank" rel="noopener noreferrer">http://i.mjh.nz/au/Kayo/epg.xml</a></p>
+        <p>In Kodi, install Matt Huisman’s Kayo Sports add-on and PVR IPTV Simple Client, then enter the playlist and EPG URLs in the client’s remote-path settings. A Kayo subscription is required.</p>
+      </section>
+      <div class="chips">
+        <a class="chip ${active || kayoOnly || featuredOnly ? '' : 'active'}" href="#paytv">All · ${count()}</a>
+        <a class="chip chip-accent ${featuredOnly ? 'active' : ''}" href="#paytv/featured">Featured Foxtel · ${featured.length}</a>
+        <a class="chip chip-accent ${kayoOnly ? 'active' : ''}" href="#paytv/kayo">🏉 Kayo · ${kayo}</a>
+        ${CATS.filter(c => list().some(x => x.cat === c)).map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#paytv/${encodeURIComponent(c)}">${esc(c)} · ${list().filter(x => x.cat === c).length}</a>`).join('')}
+        <a class="chip chip-accent" href="#australia">Australia · free-to-air</a>
+      </div>
+      <form class="movy-filters" id="paytvSearch"><label>Find a channel <input name="query" type="search" maxlength="80" placeholder="Name, number or package" autocomplete="off"></label></form>
+      <div class="paytv-list" id="paytvList">${rows.map(channelHTML).join('')}</div>
+      <div class="empty" id="paytvEmpty" hidden>No matching channels.</div>
+      <p class="movie-note">Kayo: ${kayo} live channels. Channel numbers are Foxtel’s and change when Foxtel reshuffles its line-up; the directory was last checked ${esc(directory.updated || '')}.</p>
+    </div>`;
+
+    // Filter in place: 91 rows is small enough that re-rendering on every keystroke would only flicker.
+    const input = view.querySelector('#paytvSearch input');
+    const cards = [...view.querySelectorAll('.paytv-channel')];
+    const empty = view.querySelector('#paytvEmpty');
+    const apply = () => {
+      const term = input.value.trim().toLowerCase();
+      let shown = 0;
+      for (const card of cards) {
+        const hit = !term || card.dataset.search.includes(term);
+        card.hidden = !hit;
+        if (hit) shown++;
+      }
+      empty.hidden = shown > 0;
+    };
+    input.addEventListener('input', apply);
+    view.querySelector('#paytvSearch').addEventListener('submit', event => { event.preventDefault(); apply(); });
+  }
+
+  window.StreamBoxPayTV = { ready, render, list, providers, count, channelHTML };
 })();

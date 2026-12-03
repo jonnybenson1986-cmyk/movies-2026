@@ -26,9 +26,3 @@
   .epg-ch { flex-direction: row; align-items: center; justify-content: space-between; }
   .epg-prog { width: 160px; } .epg-prog.now { width: 200px; }
 }
-
-/* Programme listings inside the Pay TV channel directory */
-.paytv-epg { display: flex; flex-direction: column; gap: 3px; margin-top: 7px; color: #f5f5f7; font-size: 12px; line-height: 1.35; }
-.paytv-epg span { color: #ff6961; font-weight: 700; }
-.paytv-epg small { color: #a1a1a6; font-size: 11px; }
-.paytv-epg-empty { color: #8e8e93; font-size: 11px; }

@@ -31,7 +31,10 @@
 
   const CATEGORY_ORDER = ['Sports', 'Movies', 'News', 'Comedy & Series', 'Kids', 'Documentary', 'Music', 'Lifestyle', 'Religious', 'Entertainment'];
   const ROW_LIMIT = 30;
-  const GRID_CHUNK = 120;
+  // Rows render in chunks as you scroll (IntersectionObserver, below). Smaller chunks on phones, tablets and TV
+  // boxes keep each insert cheap so weaker GPUs don't stutter; the next chunk is prefetched 800px ahead, so the
+  // grid still feels full. A mouse desktop can afford bigger chunks.
+  const GRID_CHUNK = (typeof matchMedia === 'function' && (matchMedia('(pointer: coarse)').matches || matchMedia('(max-width: 820px)').matches)) ? 60 : 120;
   const PAGE_IS_HTTPS = location.protocol === 'https:';
   const IS_IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   // Running inside the StreamBox Android app (android/), and where the app's APK is downloaded (netlify.toml sends

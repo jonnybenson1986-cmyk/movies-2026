@@ -1,4 +1,4 @@
-/* Generated from js/app.js (sha 65fe7b8a8173d746) by scripts/build-legacy-js.mjs for older TV browsers. Do not edit. */
+/* Generated from js/app.js (sha 172943b95ef2fa06) by scripts/build-legacy-js.mjs for older TV browsers. Do not edit. */
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -39,7 +39,10 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     ];
     const CATEGORY_ORDER = ['Sports', 'Movies', 'News', 'Comedy & Series', 'Kids', 'Documentary', 'Music', 'Lifestyle', 'Religious', 'Entertainment'];
     const ROW_LIMIT = 30;
-    const GRID_CHUNK = 120;
+    // Rows render in chunks as you scroll (IntersectionObserver, below). Smaller chunks on phones, tablets and TV
+    // boxes keep each insert cheap so weaker GPUs don't stutter; the next chunk is prefetched 800px ahead, so the
+    // grid still feels full. A mouse desktop can afford bigger chunks.
+    const GRID_CHUNK = (typeof matchMedia === 'function' && (matchMedia('(pointer: coarse)').matches || matchMedia('(max-width: 820px)').matches)) ? 60 : 120;
     const PAGE_IS_HTTPS = location.protocol === 'https:';
     const IS_IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     // Running inside the StreamBox Android app (android/), and where the app's APK is downloaded (netlify.toml sends
@@ -78,7 +81,10 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         }
         catch ( /* private mode */_a) { /* private mode */ } },
     };
-    const settings = Object.assign({ showAll: false, autoVlc: true, autoFullscreen: !!(matchMedia === null || matchMedia === void 0 ? void 0 : matchMedia('(pointer: coarse)').matches), hideBad: true, autoSkip: true, sources: [], guides: [], auGuide: 'Sydney', proxyUrl: '', proxyToken: '' }, store.get('settings', {}));
+    const settings = Object.assign({ showAll: false, autoVlc: true, autoFullscreen: !!(matchMedia === null || matchMedia === void 0 ? void 0 : matchMedia('(pointer: coarse)').matches), hideBad: true, autoSkip: true, sources: [], guides: [], auGuide: 'Sydney', proxyUrl: '/api/hls', proxyToken: '' }, store.get('settings', {}));
+    // The built-in Netlify Edge Function keeps the gateway on the same free Netlify site.
+    if (!settings.proxyUrl)
+        settings.proxyUrl = '/api/hls';
     const saveSettings = () => store.set('settings', settings);
     // ---------------------------------------------------------------- state
     const items = new Map(); // key -> item, every card on screen points here
@@ -120,8 +126,8 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     const directOK = ch => ch.type !== 'live' || (!ch.needsHeaders && (!PAGE_IS_HTTPS || ch.url.startsWith('https://')) && !(ch.noCors && !CORS_EXEMPT));
     const hasProxy = () => {
         try {
-            const u = new URL(settings.proxyUrl);
-            return u.protocol === 'https:' || !PAGE_IS_HTTPS || /^(localhost|127\.0\.0\.1)$/.test(u.hostname);
+            const u = new URL(settings.proxyUrl, location.href);
+            return u.origin === location.origin || u.protocol === 'https:' || !PAGE_IS_HTTPS || /^(localhost|127\.0\.0\.1)$/.test(u.hostname);
         }
         catch (_a) {
             return false;
@@ -130,7 +136,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     const isPlayable = ch => directOK(ch) || hasProxy();
     const proxiedUrl = item => {
         const q = (k, v) => (v ? `&${k}=${encodeURIComponent(v)}` : '');
-        return `${settings.proxyUrl.replace(/\/+$/, '')}/hls?u=${encodeURIComponent(item.url)}${q('ua', item.ua)}${q('rf', item.rf)}${q('k', settings.proxyToken)}`;
+        const base = settings.proxyUrl.replace(/\/+$/, '');
+        const endpoint = /\/api\/hls$/.test(base) ? base : `${base}/hls`;
+        return `${endpoint}?u=${encodeURIComponent(item.url)}${q('ua', item.ua)}${q('rf', item.rf)}${q('k', settings.proxyToken)}`;
     };
     // Channels that failed to play on this device are hidden for 12 hours (Settings can reset this)
     const BAD_TTL = 12 * 3600e3;
@@ -221,6 +229,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
             noCors: !!raw.nc, // live, but its server sends no CORS header (browsers can't read it)
             dead: !!raw.dd, // manifest answered 404/410 when probed
             payTv: raw.fx || 0, // its Foxtel channel number, for the channels in "Pay TV Australia"
+            freeIntl: !!raw.fi, // curated free international broadcaster feeds
         };
     }
     function parseM3U(text) {
@@ -459,7 +468,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
                 }
             }
             patchGuide();
-            if (location.hash.startsWith('#guide'))
+            if (location.hash.startsWith('#guide') || location.hash.startsWith('#paytv'))
                 route();
         });
     }
@@ -705,16 +714,30 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     // StreamBox does not embed, or link to, unauthorised restreams of subscription channels.
     const PAYTV_LINKS = QUICK_LINKS.filter(l => !['7plus Live', 'iptv-org'].includes(l.name));
     function renderPayTV(arg) {
-        if (window.StreamBoxPayTV) {
-            window.StreamBoxPayTV.render(view, arg || '');
-            return;
-        }
-        view.innerHTML = `<div class="page">
+        return __awaiter(this, void 0, void 0, function* () {
+            if (window.StreamBoxPayTV) {
+                yield window.StreamBoxPayTV.ready;
+                const getGuide = name => {
+                    const id = guide.byName.get(normName(name));
+                    const programmes = id && guide.byId.get(id);
+                    if (!(programmes === null || programmes === void 0 ? void 0 : programmes.length))
+                        return null;
+                    const now = Date.now();
+                    return {
+                        now: programmes.find(p => p.start <= now && p.stop > now) || null,
+                        next: programmes.find(p => p.start > now) || null
+                    };
+                };
+                window.StreamBoxPayTV.render(view, arg || '', { getGuide, guideState: auGuideState, city: settings.auGuide });
+                return;
+            }
+            view.innerHTML = `<div class="page">
       <div class="page-head"><h1>Pay TV &amp; Streaming</h1><span class="count">Official services</span></div>
       <p class="movie-note">Open a provider’s official app or website and sign in with your subscription. StreamBox links to the services; it does not include pirated or unauthorised Foxtel, Kayo or other paid-channel restream URLs.</p>
       ${rowHTML('Australia · Pay TV &amp; Sports', PAYTV_LINKS.map((l, i) => (Object.assign(Object.assign({}, l), { type: 'link', key: 'paytv:' + i }))))}
       <div class="chips"><a class="chip" href="#live">‹ Back to Live TV</a></div>
     </div>`;
+        });
     }
     function renderLive(cat) {
         const all = visibleChannels();
@@ -730,7 +753,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         view.innerHTML = `<div class="page">
       <div class="page-head"><h1>Live TV</h1><span class="count">${list.length.toLocaleString()} channels${settings.showAll ? '' : ` · ${channels.filter(c => !c.isPlaylist && !c.dead && !isPlayable(c)).length.toLocaleString()} more need VLC or a proxy (Settings)`}</span>
         <button class="btn btn-more page-btn" data-act="vlcpl">Play this list in VLC</button></div>
-      <div class="chips"><a class="chip chip-accent" href="#countries">🌍 By country</a><a class="chip chip-accent" href="#guide">📅 TV Guide</a><a class="chip chip-accent" href="#paytv">💳 Pay TV &amp; Kayo</a><a class="chip" href="#australia">Australia · ${window.StreamBoxAustralia.count} guide channels</a>${chips.map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#live/${encodeURIComponent(c)}">${esc(c)}${counts[c] ? ` · ${counts[c]}` : ''}</a>`).join('')}</div>
+      <div class="chips"><a class="chip chip-accent" href="#countries">🌍 By country</a><a class="chip chip-accent" href="#guide">📅 TV Guide</a><a class="chip chip-accent" href="#paytv/kayo">🏉 Kayo channels · 14</a><a class="chip chip-accent" href="#paytv">💳 Pay TV directory</a><a class="chip" href="#australia">Australia · ${window.StreamBoxAustralia.count} guide channels</a>${chips.map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#live/${encodeURIComponent(c)}">${esc(c)}${counts[c] ? ` · ${counts[c]}` : ''}</a>`).join('')}</div>
       <div id="gridMount"></div>
     </div>`;
         mountGrid($('#gridMount'), list);
@@ -828,8 +851,10 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     // scripts/build-channels.mjs), in Foxtel's channel order. Foxtel's own channels aren't here: they have no free stream.
     function payTvChannels() {
         const seen = new Set();
-        return channels.filter(c => c.payTv && !c.isPlaylist && !(settings.hideBad && isBad(c)))
-            .sort((a, b) => a.payTv - b.payTv).filter(c => !seen.has(c.payTv) && seen.add(c.payTv));
+        return channels.filter(c => (c.payTv || c.freeIntl) && !c.isPlaylist && !(settings.hideBad && isBad(c)))
+            .sort((a, b) => (a.freeIntl ? 1 : 0) - (b.freeIntl ? 1 : 0) || a.payTv - b.payTv)
+            .filter(c => { const key = c.payTv ? 'foxtel:' + c.payTv : c.key; if (seen.has(key))
+            return false; seen.add(key); return true; });
     }
     // Guide: Australian networks' channels are in the Australian guide; the Samsung TV Plus ones (CNN, CNBC, Sky News...)
     // come from /api/paytv-guide, which trims Samsung's 14 MB guide to just these. Loaded the first time it's needed.
@@ -851,7 +876,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
       <div class="page-head"><h1>📡 Pay TV Australia</h1><span class="count">${list.length} channels</span>
         <a class="btn btn-more page-btn" href="#countries">All countries</a>
         ${list.length ? '<button class="btn btn-more" data-act="vlcpl" style="font-size:13px;padding:7px 14px">Play in VLC</button>' : ''}</div>
-      <p class="fav-note">Channels from Foxtel’s lineup, in Foxtel’s channel order, that their owners also stream free: news, SKY Racing and Racing.com, and more. Foxtel’s own channels (FOX8, Fox Sports, Showcase, Lifestyle and others) need a subscription: see <a href="#paytv">every Foxtel channel and where to watch it</a>.</p>
+      <p class="fav-note">Free streams from official broadcasters, plus channels in Foxtel’s lineup that their owners also stream free. International news feeds appear after the Australian Foxtel channels. Foxtel’s own channels (FOX8, Fox Sports, Showcase, Lifestyle and others) still need a subscription: see <a href="#paytv">every Foxtel channel and where to watch it</a>.</p>
       <div id="gridMount"></div>
     </div>`;
         mountGrid($('#gridMount'), list);
@@ -1884,9 +1909,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         <h3>Channels</h3>
         <label><input type="checkbox" id="optShowAll" ${settings.showAll ? 'checked' : ''}> Show channels that only play in VLC (http:// or header-protected)</label>
         <label><input type="checkbox" id="optAutoVlc" ${settings.autoVlc ? 'checked' : ''}> On iPhone/Android, open those channels in VLC automatically</label>
-        <h3>Stream proxy (play every channel inside the app)</h3>
-        <p style="color:var(--muted)">Some channels can’t load in a browser (no CORS headers, plain http://, or required headers). A StreamBox proxy that you host fixes that. See <code>proxy/</code> in the repo. ${hasProxy() ? `<b style="color:var(--green)">Proxy set.</b>` : ''}</p>
-        <div class="form-row"><input type="url" id="proxyInput" placeholder="https://your-proxy.example.com" value="${esc(settings.proxyUrl)}"><button class="btn btn-more" data-act="localproxy" style="padding:8px 12px;font-size:13px" title="Run: npm run proxy">This computer</button></div>
+        <h3>Stream proxy (Netlify built-in)</h3>
+        <p style="color:var(--muted)">StreamBox uses its built-in Netlify HLS gateway at <code>/api/hls</code>. It stays on this Netlify site, so no separate server or proxy subscription is needed. Some sources may still block playback or exceed platform limits. ${hasProxy() ? `<b style="color:var(--green)">Gateway configured.</b>` : ''}</p>
+        <div class="form-row"><input type="url" id="proxyInput" placeholder="/api/hls (built in) or https://your-proxy.example.com" value="${esc(settings.proxyUrl)}"><button class="btn btn-more" data-act="localproxy" style="padding:8px 12px;font-size:13px" title="Use the built-in Netlify gateway">Netlify gateway</button></div>
         <div class="form-row"><input type="text" id="proxyToken" placeholder="Token (optional, if your proxy uses PROXY_TOKEN)" value="${esc(settings.proxyToken)}" autocomplete="off" spellcheck="false"><button class="btn btn-red" data-act="saveproxy" style="padding:8px 16px">Save</button>${hasProxy() ? '<button class="btn btn-more" data-act="clearproxy" style="padding:8px 16px">Remove</button>' : ''}</div>
         <label><input type="checkbox" id="optHideBad" ${settings.hideBad ? 'checked' : ''}> Hide channels that failed to play on this device (for 12 hours)</label>
         <label><input type="checkbox" id="optAutoSkip" ${settings.autoSkip ? 'checked' : ''}> When a channel won’t load, go to the next one by itself</label>
@@ -1937,8 +1962,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     }
     function saveProxy(url, token) {
         return __awaiter(this, void 0, void 0, function* () {
-            if (!/^https?:\/\//.test(url)) {
-                toast('Proxy URL must start with https://');
+            const builtIn = url === '/api/hls';
+            if (!builtIn && !/^https?:\/\//.test(url)) {
+                toast('Use /api/hls or an https:// proxy URL');
                 return;
             }
             const prev = { u: settings.proxyUrl, t: settings.proxyToken };
@@ -1950,7 +1976,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
                 return;
             }
             try {
-                const res = yield fetch(`${url}/health`);
+                const res = yield fetch(builtIn ? `${url}?health=1` : `${url}/health`);
                 if (!res.ok)
                     throw new Error(res.status);
             }
@@ -2133,7 +2159,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
                 showSettings();
             }
             else if (a === 'localproxy')
-                $('#proxyInput').value = 'http://localhost:8787';
+                $('#proxyInput').value = '/api/hls';
             else if (a === 'saveproxy')
                 saveProxy($('#proxyInput').value.trim().replace(/\/+$/, ''), $('#proxyToken').value.trim());
             else if (a === 'clearproxy') {
@@ -2717,6 +2743,19 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         const status = $('#movieUpdateStatus');
         if (status)
             status.textContent = movieUpdateText(e.detail);
+    });
+    // Play a channel selected from the user-supplied Pay TV playlist.
+    window.addEventListener('streambox-play-user-channel', event => {
+        const channel = event.detail || {};
+        if (!channel.name || !channel.url)
+            return;
+        const item = {
+            key: 'user-paytv:' + String(channel.name).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            type: 'live', name: channel.name, url: channel.url,
+            cat: channel.category || 'Entertainment', source: 'Your Pay TV playlist',
+            cc: '', payTv: 0
+        };
+        play(item, [item]);
     });
     // ---------------------------------------------------------------- boot
     view.innerHTML = '<div class="spinner" style="margin:40vh auto"></div>';
