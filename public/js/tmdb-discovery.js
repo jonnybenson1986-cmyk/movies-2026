@@ -49,9 +49,21 @@
       error = e?.message || 'More movies could not be loaded.';
     } finally {
       loading = false;
+      window.dispatchEvent(new CustomEvent('streambox-movies-updated', { detail: { reason: 'tmdb-discovery' } }));
       renderCurrent();
     }
   }
+  const allDescriptor = Object.getOwnPropertyDescriptor(window.StreamBoxMovies, 'all');
+  const originalDetail = window.StreamBoxMovies.detail;
+  window.StreamBoxMovies.detail = function(movie, saved) {
+    const html = originalDetail(movie, saved);
+    return Array.isArray(movie.genres) && movie.genres.length
+      ? html.replace('</div></div>', '</div><p class="movie-genres">Genres: ' + esc(movie.genres.join(', ')) + '</p></div>') : html;
+  };
+  Object.defineProperty(window.StreamBoxMovies, 'all', {
+    configurable: true,
+    get() { return [...(allDescriptor?.get ? allDescriptor.get.call(window.StreamBoxMovies) : []), ...movies]; },
+  });
   const originalRender = window.StreamBoxMovies.render;
   function renderCurrent() {
     const hash = location.hash.replace(/^#movies\/?/, '');
