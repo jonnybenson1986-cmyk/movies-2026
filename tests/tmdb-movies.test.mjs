@@ -9,6 +9,7 @@ test('TMDB discovery validates category and page before making a request', async
   const handler = createHandler(async () => { calls++; return new Response('{}'); }, () => 'test-key');
   assert.equal((await handler(request('?category=tv&page=1'))).status, 400);
   assert.equal((await handler(request('?category=popular&page=0'))).status, 400);
+  assert.equal((await handler(request('?category=popular&page=501'))).status, 400);
   assert.equal(calls, 0);
 });
 
@@ -34,6 +35,8 @@ test('TMDB results map into StreamBox movie fields and omit missing posters safe
   const body = await response.json();
   assert.equal(requested.searchParams.get('api_key'), 'secret-key');
   assert.equal(requested.searchParams.get('page'), '2');
+  assert.equal(requested.searchParams.get('language'), 'en-AU');
+  assert.equal(body.category, 'popular');
   assert.equal(body.page, 2);
   assert.equal(body.totalPages, 12);
   assert.deepEqual(body.movies[0], {
@@ -43,6 +46,21 @@ test('TMDB results map into StreamBox movie fields and omit missing posters safe
   assert.equal(body.movies[1].posterUrl, '');
   assert.equal(body.movies.length, 2);
   assert.match(response.headers.get('cache-control'), /max-age=900/);
+});
+
+test('Australian and genre shelves use their intended TMDB discover filters', async () => {
+  const requested = [];
+  const handler = createHandler(async url => {
+    requested.push(new URL(url));
+    return Response.json({ page: 1, total_pages: 1, results: [] });
+  }, () => 'test-key');
+  const au = await handler(request('?category=australian&page=1'));
+  const horror = await handler(request('?category=horror&page=1'));
+  assert.equal(au.status, 200);
+  assert.equal(horror.status, 200);
+  assert.equal(requested[0].pathname, '/3/discover/movie');
+  assert.equal(requested[0].searchParams.get('with_origin_country'), 'AU');
+  assert.equal(requested[1].searchParams.get('with_genres'), '27');
 });
 
 test('TMDB rate limits return 429 and Retry-After without caching the error', async () => {
