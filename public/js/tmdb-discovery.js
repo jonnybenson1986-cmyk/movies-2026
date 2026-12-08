@@ -50,7 +50,6 @@
     } finally {
       loading = false;
       window.dispatchEvent(new CustomEvent('streambox-movies-updated', { detail: { reason: 'tmdb-discovery' } }));
-      renderCurrent();
     }
   }
   const allDescriptor = Object.getOwnPropertyDescriptor(window.StreamBoxMovies, 'all');
@@ -58,7 +57,7 @@
   window.StreamBoxMovies.detail = function(movie, saved) {
     const html = originalDetail(movie, saved);
     return Array.isArray(movie.genres) && movie.genres.length
-      ? html.replace('</div></div>', '</div><p class="movie-genres">Genres: ' + esc(movie.genres.join(', ')) + '</p></div>') : html;
+      ? html.replace('<p class="movie-note">', '<p class="movie-genres">Genres: ' + esc(movie.genres.join(', ')) + '</p><p class="movie-note">') : html;
   };
   Object.defineProperty(window.StreamBoxMovies, 'all', {
     configurable: true,
