@@ -42,7 +42,7 @@ export function createHandler(fetcher = fetch, apiKey = () => process.env.TMDB_A
         id: m.id,
         name: String(m.title).slice(0, 300),
         overview: typeof m.overview === 'string' ? m.overview.slice(0, 4000) : '',
-        year: /^\\d{4}/.test(m.release_date || '') ? m.release_date.slice(0, 4) : '',
+        year: /^\d{4}/.test(m.release_date || '') ? m.release_date.slice(0, 4) : '',
         releaseDate: m.release_date || '',
         genres: (Array.isArray(m.genre_ids) ? m.genre_ids : []).map(id => GENRES[id]).filter(Boolean),
         posterUrl: m.poster_path ? 'https://image.tmdb.org/t/p/w500' + m.poster_path : '',
