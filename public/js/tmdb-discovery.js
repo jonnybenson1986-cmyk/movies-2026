@@ -53,13 +53,6 @@
     }
   }
   const allDescriptor = Object.getOwnPropertyDescriptor(window.StreamBoxMovies, 'all');
-  const originalCard = window.StreamBoxMovies.card;
-  window.StreamBoxMovies.card = function(movie) {
-    const html = originalCard(movie);
-    return movie.posterUrl
-      ? html.replace('<span class="art"', '<span class="art has-art"').replace('<span class="badge">', '<img class="art-img" alt="" loading="lazy" decoding="async" src="' + esc(movie.posterUrl) + '"><span class="badge">')
-      : html;
-  };
   const originalDetail = window.StreamBoxMovies.detail;
   window.StreamBoxMovies.detail = function(movie, saved) {
     const html = originalDetail(movie, saved);
