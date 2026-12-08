@@ -40,7 +40,7 @@
         const normalized = window.StreamBoxMovieCatalog.normalizeMovie({ ...raw, voteAverage: raw.vote });
         if (!normalized || known.has(normalized.id)) continue;
         known.add(normalized.id);
-        movies.push({ ...normalized, source: 'TMDB', posterUrl: raw.posterUrl || '', genres: Array.isArray(raw.genres) ? raw.genres : [] });
+        movies.push({ ...normalized, source: 'TMDB', posterUrl: raw.posterUrl || '', genres: Array.isArray(raw.genres) ? raw.genres : [], key: 'm:' + normalized.id, type: 'movie', cat: 'Movies', collection: 'Discover Movies', url: window.StreamBoxMovies.url(normalized) });
       }
       page = data.page;
       totalPages = Math.max(page, Math.min(500, Number(data.totalPages) || page));
