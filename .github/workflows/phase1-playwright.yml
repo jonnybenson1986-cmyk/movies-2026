@@ -1,0 +1,36 @@
+name: Phase 1 Playwright viewport audit
+
+on:
+  pull_request:
+    branches: ['**']
+  workflow_dispatch:
+
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Run existing unit tests
+        run: npm test
+      - name: Install Playwright test runner
+        run: npm install --no-save @playwright/test
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run four viewport projects
+        run: npx playwright test
+      - name: Upload browser report and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: streambox-phase1-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
