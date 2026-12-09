@@ -79,34 +79,54 @@
       catch { return false; }
     }
     async function json(url) {
-      const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 15000);
-      try {
-        const response = await fetcher(url, { cache: 'no-store', credentials: 'omit', signal: controller.signal });
-        if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
-        return await response.json();
-      } finally { clearTimeout(timeout); }
+      let lastError;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        try {
+          const response = await fetcher(url, { cache: 'default', credentials: 'omit', signal: controller.signal, headers: { accept: 'application/json' } });
+          if (!response.ok) {
+            const error = new Error('Catalog HTTP ' + response.status);
+            error.status = response.status;
+            throw error;
+          }
+          return await response.json();
+        } catch (error) {
+          lastError = error;
+          const transient = error.name === 'AbortError' || error instanceof TypeError || !error.status || error.status === 429 || error.status >= 500;
+          if (attempt === 0 && transient) await new Promise(resolve => setTimeout(resolve, 350));
+          else throw error;
+        } finally { clearTimeout(timeout); }
+      }
+      throw lastError || new Error('Catalog request failed');
     }
     const ready = (async () => {
-      let cached = null;
+      // Paint the saved catalogue before waiting on the network. Previously this awaited
+      // the 800 KB bundled JSON first, delaying even titles already stored on the device.
       try {
         const raw = JSON.parse(storage.getItem(KEY));
-        if (raw?.version === 1 && raw.collections?.length) cached = { ...raw, collections: normalize(raw, date(now())) };
-      } catch { /* A corrupt or unavailable cache does not replace bundled movies. */ }
-      let bundled = null;
+        if (raw?.version === 1 && raw.collections?.length) {
+          const cached = { ...raw, collections: normalize(raw, date(now())) };
+          state = { ...state, collections: cached.collections,
+            revision: /^[a-f0-9]{40}$/.test(cached.revision) ? cached.revision : '',
+            ...Object.fromEntries(['checkedAt', 'upstreamCheckedAt', 'retryAt'].map(k => [k, Number.isFinite(cached[k]) && cached[k] <= now() ? cached[k] : 0])) };
+          onUpdate({ collections: state.collections }, { reason: 'cache', added: 0 });
+          if (state.checkedAt) report('cached', 'Showing saved movies while checking for updates.');
+        }
+      } catch { /* Corrupt or unavailable storage is treated as an empty cache. */ }
+
       try {
         const data = await json('/data/movies.json');
-        bundled = { ...data, collections: normalize(data, date(now())) };
-      } catch { /* Persisted movies can still be used offline. */ }
-      if (cached) state = { ...state, collections: cached.collections, revision: /^[a-f0-9]{40}$/.test(cached.revision) ? cached.revision : '',
-        ...Object.fromEntries(['checkedAt', 'upstreamCheckedAt', 'retryAt'].map(k => [k, Number.isFinite(cached[k]) && cached[k] <= now() ? cached[k] : 0])) };
-      if (bundled) {
-        // Cached metadata takes precedence; old known titles are retained when lists change.
+        const bundled = { ...data, collections: normalize(data, date(now())) };
+        const before = JSON.stringify(state.collections);
         state.collections = merge(bundled.collections, state.collections);
         if (!state.revision && /^[a-f0-9]{40}$/.test(bundled.revision)) state.revision = bundled.revision;
+        if (before !== JSON.stringify(state.collections)) onUpdate({ collections: state.collections }, { reason: 'bundled', added: 0 });
+        if (!state.collections.length) report('failed', 'Couldn’t load movies. Check your connection and try again.');
+      } catch (error) {
+        if (state.collections.length) report('cached', 'Showing saved movies. The latest catalogue could not be reached.');
+        else report('failed', 'Couldn’t load movies. Check your connection and try again.');
       }
-      if (state.collections.length) onUpdate({ collections: state.collections }, { reason: 'loaded', added: 0 });
-      else report('failed', 'Couldn’t load movies. Connect to the internet and check for updates.');
-      if (state.checkedAt) report('cached', 'Using saved movies.');
     })();
     async function upstream(today) {
       const commits = await json('https://api.github.com/repos/' + REPO + '/commits?per_page=1');
