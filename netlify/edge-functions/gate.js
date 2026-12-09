@@ -7,14 +7,14 @@
 
 import {
   SESSION_COOKIE, MARKER_COOKIE, MAX_USER, MAX_PASSWORD,
-  verifyLogin, normalizeUser, sessionCookieValue, sessionUser,
+  verifyLogin, normalizeUser, sessionCookieValue, sessionUser, signToken,
 } from '../lib/auth.mjs';
 
 const FAIL_DELAY_MS = 800;   // slows down guessing
 
 // Reachable without signing in: what a browser needs to show the lock screen and install the app, and the two
 // requests that sign someone in with Face ID / fingerprint (netlify/functions/passkey.mjs checks those itself)
-const isPublic = path => path === '/manifest.webmanifest' || path.startsWith('/icons/') || path === '/api/passkey/login/options' || path === '/api/passkey/login';
+const isPublic = path => path === '/manifest.webmanifest' || path.startsWith('/icons/') || path === '/api/passkey/login/options' || path === '/api/passkey/login' || path === '/api/admin/audit';
 
 // Only ever redirect to a path on this site
 const safeNext = value => (typeof value === 'string' && /^\/(?![/\\])/.test(value) ? value : '/');
@@ -118,6 +118,24 @@ function signedOutPage(secure) {
   return new Response(html, { status: 200, headers });
 }
 
+async function recordAudit(request, context, user, status) {
+  try {
+    const url = new URL(request.url), ua = request.headers.get('user-agent') || '';
+    const nonce = crypto.randomUUID();
+    const token = await signToken('audit-event', { n: nonce }, 60);
+    const geo = context.geo || {};
+    const body = {
+      nonce, user: user || 'unknown', status,
+      ip: request.headers.get('x-nf-client-connection-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '',
+      city: geo.city || '', region: geo.subdivision?.name || geo.subdivision || '',
+      country: geo.country?.name || geo.country?.code || '',
+      device: /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows PC' : /Macintosh|Mac OS X/.test(ua) ? 'Mac' : 'Other device',
+      browser: /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Other browser'
+    };
+    await fetch(new URL('/api/admin/audit', url.origin), { method:'POST', headers:{'content-type':'application/json','x-streambox-audit':token}, body:JSON.stringify(body) });
+  } catch { /* Audit storage must never prevent sign-in or sign-out. */ }
+}
+
 export default async function gate(request, context) {
   const url = new URL(request.url);
   const secure = url.protocol === 'https:' ? '; Secure' : '';
@@ -128,17 +146,19 @@ export default async function gate(request, context) {
     const password = form?.get('code');
     const user = await verifyLogin(form?.get('user'), password);
     if (user) {
+      await recordAudit(request, context, user, 'success');
       const headers = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       // No Max-Age/Expires: these are session cookies and disappear when the browser closes
       headers.append('set-cookie', `${SESSION_COOKIE}=${sessionCookieValue(user, password)}; Path=/; HttpOnly; SameSite=Lax${secure}`);
       headers.append('set-cookie', `${MARKER_COOKIE}=1; Path=/; SameSite=Lax${secure}`);
       return new Response(unlockedPage(next), { status: 200, headers });
     }
+    await recordAudit(request, context, normalizeUser(form?.get('user')), 'failure');
     await new Promise(resolve => setTimeout(resolve, FAIL_DELAY_MS));
     return lockPage(next, true, normalizeUser(form?.get('user')));
   }
 
-  if (url.pathname === '/__gate/logout') return signedOutPage(secure);
+  if (url.pathname === '/__gate/logout') { const user = await sessionUser(request); if (user) await recordAudit(request, context, user, 'logout'); return signedOutPage(secure); }
 
   // The app sends a freshly opened tab or app here to ask for the sign-in again
   if (url.pathname === '/__gate/lock' && request.method === 'GET') return lockPage(safeNext(url.searchParams.get('next')), false);
