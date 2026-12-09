@@ -216,13 +216,14 @@
   }
 
   async function browse(view, kind, page, params, token) {
-    browseState = { kind, page, params };
+    browseState = { kind, page, params, rows: [], pages: 1 };
     detailState = null;
     view.innerHTML = shell(kind, params);
     const filtered = serviceFilter(kind, params);
     if (kind === 'movie' || kind === 'tv') watch()?.mountHub(document.getElementById('movyServices'), { active: filtered?.service.slug || '', kind, title: 'Filter by streaming service' });
     const { rows, pages, genres } = await fetchCatalogPage(kind, page, params);
     if (token !== version) return;
+    browseState = { kind, page, params, rows, pages };
     const genreSelect = document.getElementById('movyGenre');
     genreSelect.insertAdjacentHTML('beforeend', genres.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join(''));
     genreSelect.value = params.get('genre') || '';
@@ -346,14 +347,8 @@
   document.addEventListener('click', async e => {
     const loadAll = e.target.closest('[data-load-all]');
     if (loadAll && browseState) {
-      const { kind, page, params } = browseState;
-      const token = version;
-      const initialRows = [...entries.values()].filter(row => row.mediaType === kind);
-      // Use the currently rendered page as the starting set; this also respects active filters.
-      const visible = [...document.querySelectorAll('#movyResults .movie-card')];
-      const currentRows = initialRows.filter(row => visible.some(cardEl => cardEl.querySelector('[data-key]')?.dataset.key === row.key));
-      const startRows = currentRows.length ? currentRows : initialRows.slice(-0);
-      loadRemainingPages(kind, page, Number(document.getElementById('movyPages')?.querySelector('[data-load-all]')?.textContent.match(/\\d+/)?.[0]) + page || 500, params, token, startRows);
+      const { kind, page, params, rows, pages } = browseState;
+      loadRemainingPages(kind, page, pages, params, version, rows);
       return;
     }
     if (e.target.closest('[data-cancel-load]') && allPagesJob) {
