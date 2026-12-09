@@ -1,6 +1,5 @@
-/* Poster and backdrop artwork from TMDB, loaded lazily for the cards on screen.
-   It uses the app's built-in TMDB key, so artwork shows on every device with no setup.
-   A key saved in Settings (stored on that device) takes priority over the built-in one. */
+/* Poster and backdrop artwork from TMDB. Cards are observed before artwork is requested;
+   metadata requests use the same-origin Netlify proxy so credentials stay server-side. */
 (() => {
   'use strict';
   const STORE = 'sb:art-v1', LIMIT = 6000, IMG = 'https://image.tmdb.org/t/p/', CONCURRENCY = 6;
@@ -30,6 +29,7 @@
       const bg = el.querySelector('.hero-bg');
       if (bg && art.b) {
         const img = new Image();
+        img.decoding = 'async'; img.loading = 'lazy';
         img.onload = () => { bg.style.backgroundImage = `url(${img.src})`; bg.classList.add('has-art'); };
         img.src = IMG + 'w1280' + art.b;
       }
@@ -38,7 +38,7 @@
     const holder = el.querySelector('.art');
     if (!holder || !art.p || holder.querySelector('.art-img')) return;
     const img = new Image();
-    img.className = 'art-img'; img.alt = ''; img.decoding = 'async';
+    img.className = 'art-img'; img.alt = ''; img.decoding = 'async'; img.loading = 'lazy';
     img.onload = () => { holder.prepend(img); holder.classList.add('has-art'); };
     img.src = IMG + 'w342' + art.p;
   }
