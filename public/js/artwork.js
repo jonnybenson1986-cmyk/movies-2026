@@ -9,6 +9,7 @@
   const validKey = k => /^[a-f0-9]{32}$/i.test(k || '');
   const read = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
   let cache = read(), dirty = false, active = 0;
+  const apiCache = new Map(), apiFlights = new Map();
   const queue = [], pending = new Map();   // pending: "type:id" -> elements waiting for the answer
 
   const key = () => {
@@ -51,7 +52,11 @@
     const apiKey = key();
     if (!apiKey) return null;
     try {
-      const res = await fetch(`https://api.themoviedb.org/3/${type}/${encodeURIComponent(id)}?api_key=${apiKey}`);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      let res;
+      try { res = await fetch(`https://api.themoviedb.org/3/${type}/${encodeURIComponent(id)}?api_key=${apiKey}`, { signal: controller.signal, credentials: 'omit' }); }
+      finally { clearTimeout(timer); }
       if (res.status === 404) cache[k] = 0;
       else if (res.ok) { const j = await res.json(); cache[k] = { p: j.poster_path || '', b: j.backdrop_path || '' }; }
       else return null;   // rate limit, bad key, server error: try again later, don't remember it
@@ -89,16 +94,34 @@
     .observe(document.documentElement, { childList: true, subtree: true });
   scan();
 
-  async function request(path, params = {}) {
+  async function request(path, params = {}, options = {}) {
     const apiKey = key();
     if (!apiKey) throw new Error('TMDB API key unavailable');
     const url = new URL('https://api.themoviedb.org/3/' + String(path || '').replace(/^\/+/, ''));
     url.searchParams.set('api_key', apiKey);
     if (params instanceof URLSearchParams) params.forEach((value, name) => url.searchParams.set(name, value));
     else for (const [name, value] of Object.entries(params || {})) if (value != null) url.searchParams.set(name, String(value));
-    const response = await fetch(url.toString(), { credentials: 'omit' });
-    if (!response.ok) throw new Error('TMDB HTTP ' + response.status);
-    return response.json();
+    const cacheKey = url.pathname + [...url.searchParams.entries()].filter(([name]) => name !== 'api_key').sort().map(([name, value]) => name + '=' + value).join('&');
+    const cached = apiCache.get(cacheKey);
+    if (!options.signal && cached && cached.until > Date.now()) return cached.data;
+    if (!options.signal && apiFlights.has(cacheKey)) return apiFlights.get(cacheKey);
+    const task = (async () => {
+      const controller = options.signal ? null : new AbortController();
+      const signal = options.signal || controller.signal;
+      const timer = controller ? setTimeout(() => controller.abort(), 9000) : null;
+      try {
+        const response = await fetch(url.toString(), { credentials: 'omit', signal, headers: { accept: 'application/json' } });
+        if (!response.ok) { const error = new Error('TMDB HTTP ' + response.status); error.status = response.status; throw error; }
+        const data = await response.json();
+        if (!options.signal) {
+          apiCache.set(cacheKey, { data, until: Date.now() + 300000 });
+          if (apiCache.size > 100) apiCache.delete(apiCache.keys().next().value);
+        }
+        return data;
+      } finally { if (timer) clearTimeout(timer); }
+    })();
+    if (!options.signal) apiFlights.set(cacheKey, task);
+    try { return await task; } finally { if (!options.signal) apiFlights.delete(cacheKey); }
   }
 
   window.StreamBoxArt = {
