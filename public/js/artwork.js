@@ -5,17 +5,13 @@
   'use strict';
   const STORE = 'sb:art-v1', LIMIT = 6000, IMG = 'https://image.tmdb.org/t/p/', CONCURRENCY = 6;
   // TMDB "API Key (v3)": a read-only key for public movie data. Anyone who can load the app can see it.
-  const BUILT_IN_KEY = '3aff4c9f91e0d6aa6841f7af6c6a42c5';
-  const validKey = k => /^[a-f0-9]{32}$/i.test(k || '');
+  // TMDB credentials are kept server-side by /api/tmdb; no browser key is required.
   const read = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
   let cache = read(), dirty = false, active = 0;
   const apiCache = new Map(), apiFlights = new Map();
   const queue = [], pending = new Map();   // pending: "type:id" -> elements waiting for the answer
 
-  const key = () => {
-    try { const k = JSON.parse(localStorage.getItem('sb:settings') || '{}').tmdbKey; if (validKey(k)) return k; } catch { /* storage blocked */ }
-    return BUILT_IN_KEY;
-  };
+  const key = () => true;
   function save() {
     if (!dirty) return;
     dirty = false;
@@ -55,7 +51,7 @@
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 8000);
       let res;
-      try { res = await fetch(`https://api.themoviedb.org/3/${type}/${encodeURIComponent(id)}?api_key=${apiKey}`, { signal: controller.signal, credentials: 'omit' }); }
+      try { res = await fetch(`/api/tmdb?path=${encodeURIComponent(type + '/' + id)}`, { signal: controller.signal, credentials: 'same-origin', headers: { accept: 'application/json' } }); }
       finally { clearTimeout(timer); }
       if (res.status === 404) cache[k] = 0;
       else if (res.ok) { const j = await res.json(); cache[k] = { p: j.poster_path || '', b: j.backdrop_path || '' }; }
@@ -95,22 +91,20 @@
   scan();
 
   async function request(path, params = {}, options = {}) {
-    const apiKey = key();
-    if (!apiKey) throw new Error('TMDB API key unavailable');
-    const url = new URL('https://api.themoviedb.org/3/' + String(path || '').replace(/^\/+/, ''));
-    url.searchParams.set('api_key', apiKey);
+    const url = new URL('/api/tmdb', location.origin);
+    url.searchParams.set('path', String(path || '').replace(/^\/+/, ''));
     if (params instanceof URLSearchParams) params.forEach((value, name) => url.searchParams.set(name, value));
     else for (const [name, value] of Object.entries(params || {})) if (value != null) url.searchParams.set(name, String(value));
-    const cacheKey = url.pathname + [...url.searchParams.entries()].filter(([name]) => name !== 'api_key').sort().map(([name, value]) => name + '=' + value).join('&');
+    const cacheKey = url.pathname + '?' + [...url.searchParams.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([name, value]) => name + '=' + value).join('&');
     const cached = apiCache.get(cacheKey);
     if (!options.signal && cached && cached.until > Date.now()) return cached.data;
     if (!options.signal && apiFlights.has(cacheKey)) return apiFlights.get(cacheKey);
     const task = (async () => {
       const controller = options.signal ? null : new AbortController();
       const signal = options.signal || controller.signal;
-      const timer = controller ? setTimeout(() => controller.abort(), 9000) : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
       try {
-        const response = await fetch(url.toString(), { credentials: 'omit', signal, headers: { accept: 'application/json' } });
+        const response = await fetch(url.toString(), { credentials: 'same-origin', signal, headers: { accept: 'application/json' } });
         if (!response.ok) { const error = new Error('TMDB HTTP ' + response.status); error.status = response.status; throw error; }
         const data = await response.json();
         if (!options.signal) {
