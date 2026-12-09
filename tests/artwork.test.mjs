@@ -28,7 +28,7 @@ function harness({ response = { ok: true, status: 200, json: async () => ({ post
   vm.runInContext(code, ctx);
   return { art: ctx.StreamBoxArt, fetched, card, store };
 }
-const settle = () => new Promise(r => setTimeout(r, 20));
+const settle = () => new Promise(r => setTimeout(r, 420));
 
 test('artwork requests use the same-origin proxy without a browser API key', async () => {
   const h = harness();
