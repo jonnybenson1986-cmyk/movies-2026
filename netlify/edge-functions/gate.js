@@ -14,7 +14,7 @@ const FAIL_DELAY_MS = 800;   // slows down guessing
 
 // Reachable without signing in: what a browser needs to show the lock screen and install the app, and the two
 // requests that sign someone in with Face ID / fingerprint (netlify/functions/passkey.mjs checks those itself)
-const isPublic = path => path === '/manifest.webmanifest' || path.startsWith('/icons/') || path === '/api/passkey/login/options' || path === '/api/passkey/login';
+const isPublic = path => path === '/manifest.webmanifest' || path.startsWith('/icons/') || path === '/api/passkey/login/options' || path === '/api/passkey/login' || path === '/api/admin/audit';
 
 // Only ever redirect to a path on this site
 const safeNext = value => (typeof value === 'string' && /^\/(?![/\\])/.test(value) ? value : '/');
