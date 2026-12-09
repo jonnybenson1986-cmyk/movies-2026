@@ -5,7 +5,6 @@
   const ANIME = 'https://anime.vidy.st/api';
   const LIBRARY = 'https://api.wecollege.net/4k-library';
   const cache = new Map();
-  const inFlight = new Map();
   const entries = new Map();
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const kinds = { movie: 'Movies', tv: 'TV Shows', anime: 'Anime', '4k': '4K Library' };
@@ -54,39 +53,27 @@
   async function request(url) {
     const cached = cache.get(url);
     if (cached && cached.until > Date.now()) return cached.data;
-    if (inFlight.has(url)) return inFlight.get(url);
-    const task = (async () => {
-      let lastError;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 10000);
-        try {
-          let data;
-          if (url.startsWith(DB + '/')) {
-            const parsed = new URL(url);
-            const path = parsed.pathname.replace(/^\/3\/?/, '');
-            if (!window.StreamBoxArt?.request) throw new Error('TMDB catalogue client unavailable');
-            data = await window.StreamBoxArt.request(path, parsed.searchParams, { signal: controller.signal });
-          } else {
-            const res = await fetch(url, { signal: controller.signal, credentials: 'omit' });
-            if (!res.ok) { const error = new Error('Catalog HTTP ' + res.status); error.status = res.status; throw error; }
-            data = await res.json();
-          }
-          if (!data || data.success === false || data.error) throw new Error(data?.error || 'Catalog unavailable');
-          cache.set(url, { data, until: Date.now() + 300000 });
-          if (cache.size > 60) cache.delete(cache.keys().next().value);
-          return data;
-        } catch (error) {
-          lastError = error;
-          const transient = error.name === 'AbortError' || error instanceof TypeError || !error.status || error.status === 429 || error.status >= 500;
-          if (attempt === 0 && transient) await new Promise(resolve => setTimeout(resolve, 400));
-          else throw error;
-        } finally { clearTimeout(timer); }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      let data;
+      // The legacy Streaming catalogue host has become unreliable. Use StreamBox's
+      // shared TMDB client for its compatible movie/TV endpoints instead.
+      if (url.startsWith(DB + '/')) {
+        const parsed = new URL(url);
+        const path = parsed.pathname.replace(/^\/3\/?/, '');
+        if (!window.StreamBoxArt?.request) throw new Error('TMDB catalogue client unavailable');
+        data = await window.StreamBoxArt.request(path, parsed.searchParams);
+      } else {
+        const res = await fetch(url, { signal: controller.signal, credentials: 'omit' });
+        if (!res.ok) throw new Error('Catalog HTTP ' + res.status);
+        data = await res.json();
       }
-      throw lastError || new Error('Catalog request failed');
-    })();
-    inFlight.set(url, task);
-    try { return await task; } finally { inFlight.delete(url); }
+      if (data.success === false || data.error) throw new Error('Catalog unavailable');
+      cache.set(url, { data, until: Date.now() + 300000 });
+      if (cache.size > 60) cache.delete(cache.keys().next().value);
+      return data;
+    } finally { clearTimeout(timer); }
   }
 
   function validId(kind, id) {

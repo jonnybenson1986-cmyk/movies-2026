@@ -383,17 +383,3 @@ These channels are encrypted and subscription-only. Every entry links to the pro
 Data: `channel-sources/paytv-au.json` (hand-maintained, with the date it was last checked) is validated and copied to `public/data/paytv-au.json` by `npm run build:paytv`. The build fails on a duplicate channel number, an unknown category or provider, or a provider link that is not `https`. `tests/paytv.test.mjs` checks the same rules plus the Kayo channel list, and that no stream address can appear in the file.
 
 Channel numbers change when Foxtel reshuffles its line-up. Update the source JSON (and the `updated` date) when they do; nothing else needs to change.
-
-## Movie and Streaming connection diagnostics
-
-Run the connection checks against the deployed site (Node.js 20 or newer):
-
-```bash
-npm run diagnose:movies -- https://movies2026564.netlify.app
-```
-
-The script checks the bundled Movies catalogue, the server-side Movies API, the same-origin TMDB proxy used by Streaming artwork/metadata, the anime API, the 4K library API, and the curated-list GitHub API. It reports HTTP status, latency, response size, content type, JSON validity, and response-shape checks. A non-zero exit code means at least one check failed.
-
-For the TMDB-backed endpoints, make sure `TMDB_API_KEY` is configured in the Netlify site's Functions environment and redeploy after changing it. The browser no longer needs a TMDB key embedded in its JavaScript.
-
-Node checks do not enforce browser CORS. If the script passes but the site still fails, open the deployed site in Chrome/Edge DevTools or Safari Web Inspector, then inspect Network and Console for blocked requests, service-worker cache responses, and browser CORS errors.
