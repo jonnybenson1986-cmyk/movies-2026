@@ -204,11 +204,17 @@
         if (status) status.textContent = `${allRows.length} unique titles loaded · all ${Math.min(pages, 500)} pages`;
         if (pager) pager.innerHTML = '<span class="movie-note">All available pages loaded.</span>';
       } else if (status && token === version) {
-        status.textContent = `${seen.size} unique titles loaded so far · loading stopped`;
-        if (pager) pager.innerHTML = '<button class="btn btn-play" type="button" data-load-all>Continue loading remaining pages</button>';
+        const partialRows = [...seen.values()];
+        if (browseState) browseState.rows = partialRows;
+        if (results?.isConnected) results.innerHTML = partialRows.map(card).join('');
+        status.textContent = `${partialRows.length} unique titles loaded so far · loading stopped`;
+        if (pager) pager.innerHTML = '<button class="btn btn-play" type="button" data-load-all>Load remaining pages again</button>';
       }
     } catch (error) {
-      if (status && token === version) status.textContent = `${seen.size} unique titles loaded · stopped after a catalogue error: ${esc(error.message)}`;
+      const partialRows = [...seen.values()];
+      if (browseState && token === version) browseState.rows = partialRows;
+      if (results?.isConnected && token === version) results.innerHTML = partialRows.map(card).join('');
+      if (status && token === version) status.textContent = `${partialRows.length} unique titles loaded · stopped after a catalogue error: ${esc(error.message)}`;
       if (pager && token === version) pager.innerHTML = '<button class="btn btn-play" type="button" data-load-all>Retry remaining pages</button>';
     } finally {
       if (allPagesJob === job) allPagesJob = null;
