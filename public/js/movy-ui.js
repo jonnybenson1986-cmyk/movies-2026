@@ -140,7 +140,7 @@
     if (kind === 'anime') {
       const home = (await request(ANIME)).results;
       genres = (home.genres || []).filter(g => !['Award Winning', 'Mahou Shoujo'].includes(g))
-        .map(g => ({ id: g.toLowerCase().replace(/&/g, '').trim().replace(/\\s+/g, '-'), name: g }));
+        .map(g => ({ id: g.toLowerCase().replace(/&/g, '').trim().replace(/\s+/g, '-'), name: g }));
       if (query || genre) {
         const endpoint = query ? `/search?keyword=${encodeURIComponent(query)}&page=${page}` : `/genre/${encodeURIComponent(genre)}?page=${page}`;
         const result = (await request(ANIME + endpoint)).results;
@@ -165,7 +165,7 @@
         options.set('sort_by', sort === 'rating' ? 'vote_average.desc' : sort === 'newest' ? (kind === 'movie' ? 'primary_release_date.desc' : 'first_air_date.desc') : 'popularity.desc');
         if (sort === 'rating') options.set('vote_count.gte', '300');
         options.set(kind === 'movie' ? 'primary_release_date.lte' : 'first_air_date.lte', new Date().toISOString().slice(0, 10));
-        if (/^\\d+$/.test(genre)) options.set('with_genres', genre);
+        if (/^\d+$/.test(genre)) options.set('with_genres', genre);
         const filtered = serviceFilter(kind, params);
         if (filtered) for (const [k, v] of Object.entries(filtered.options)) options.set(k, v);
       }
