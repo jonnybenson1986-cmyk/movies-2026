@@ -133,18 +133,12 @@
       <div id="movyStatus" class="empty" role="status">Loading catalog…</div><div id="movyResults" class="grid poster-grid movie-grid"></div><div id="movyPages" class="movy-pages"></div></div>`;
   }
 
-  async function browse(view, kind, page, params, token) {
-    browseState = { kind, page, params };
-    detailState = null;
-    view.innerHTML = shell(kind, params);
-    const filtered = serviceFilter(kind, params);
-    if (kind === 'movie' || kind === 'tv') watch()?.mountHub(document.getElementById('movyServices'), { active: filtered?.service.slug || '', kind, title: 'Filter by streaming service' });
+  async function fetchCatalogPage(kind, page, params) {
     const query = (params.get('query') || '').slice(0, 120);
     const genre = params.get('genre') || '';
-    let rows, pages, genres = [];
+    let rows = [], pages = 1, genres = [];
     if (kind === 'anime') {
       const home = (await request(ANIME)).results;
-      // These two upstream genre labels currently have no corresponding endpoint.
       genres = (home.genres || []).filter(g => !['Award Winning', 'Mahou Shoujo'].includes(g))
         .map(g => ({ id: g.toLowerCase().replace(/&/g, '').trim().replace(/\s+/g, '-'), name: g }));
       if (query || genre) {
@@ -154,8 +148,7 @@
         pages = Number(result.totalPages) || 1;
       } else {
         const unique = new Map([...(home.trending || []), ...(home.topAiring || [])].map(m => [String(m.slug).split('/')[0], m]));
-        rows = [...unique.values()].map(m => item('anime', m)).filter(Boolean);
-        pages = 1;
+        rows = page === 1 ? [...unique.values()].map(m => item('anime', m)).filter(Boolean) : [];
       }
     } else if (kind === '4k') {
       const result = await request(LIBRARY + '?page=' + page);
@@ -173,6 +166,7 @@
         if (sort === 'rating') options.set('vote_count.gte', '300');
         options.set(kind === 'movie' ? 'primary_release_date.lte' : 'first_air_date.lte', new Date().toISOString().slice(0, 10));
         if (/^\d+$/.test(genre)) options.set('with_genres', genre);
+        const filtered = serviceFilter(kind, params);
         if (filtered) for (const [k, v] of Object.entries(filtered.options)) options.set(k, v);
       }
       const [result, genreList] = await Promise.all([request(DB + endpoint + '?' + options), request(DB + `/genre/${kind}/list?language=en`)]);
@@ -180,17 +174,72 @@
       pages = Math.min(Number(result.total_pages) || 1, 500);
       genres = genreList.genres || [];
     }
+    return { rows, pages: Math.min(500, Math.max(1, pages)), genres };
+  }
+
+  let allPagesJob = null;
+  async function loadRemainingPages(kind, page, pages, params, token, initialRows) {
+    if (allPagesJob) allPagesJob.cancelled = true;
+    const job = { cancelled: false };
+    allPagesJob = job;
+    const status = document.getElementById('movyStatus');
+    const results = document.getElementById('movyResults');
+    const pager = document.getElementById('movyPages');
+    const seen = new Map(initialRows.map(row => [row.key, row]));
+    const button = pager?.querySelector('[data-load-all]');
+    if (button) button.disabled = true;
+    const cancel = pager?.querySelector('[data-cancel-load]');
+    if (cancel) cancel.hidden = false;
+    try {
+      for (let next = page + 1; next <= pages && next <= 500; next++) {
+        if (job.cancelled || token !== version || !results?.isConnected) break;
+        const batch = await fetchCatalogPage(kind, next, params);
+        for (const row of batch.rows) seen.set(row.key, row);
+        if (status) status.textContent = `Loading all pages… page ${next} of ${pages} · ${seen.size} unique titles`;
+        if (next < pages) await new Promise(resolve => setTimeout(resolve, 350));
+      }
+      if (!job.cancelled && token === version && results?.isConnected) {
+        const allRows = [...seen.values()];
+        results.innerHTML = allRows.map(card).join('');
+        if (status) status.textContent = `${allRows.length} unique titles loaded · all ${Math.min(pages, 500)} pages`;
+        if (pager) pager.innerHTML = '<span class="movie-note">All available pages loaded.</span>';
+      } else if (status && token === version) {
+        const partialRows = [...seen.values()];
+        if (browseState) browseState.rows = partialRows;
+        if (results?.isConnected) results.innerHTML = partialRows.map(card).join('');
+        status.textContent = `${partialRows.length} unique titles loaded so far · loading stopped`;
+        if (pager) pager.innerHTML = '<button class="btn btn-play" type="button" data-load-all>Load remaining pages again</button>';
+      }
+    } catch (error) {
+      const partialRows = [...seen.values()];
+      if (browseState && token === version) browseState.rows = partialRows;
+      if (results?.isConnected && token === version) results.innerHTML = partialRows.map(card).join('');
+      if (status && token === version) status.textContent = `${partialRows.length} unique titles loaded · stopped after a catalogue error: ${esc(error.message)}`;
+      if (pager && token === version) pager.innerHTML = '<button class="btn btn-play" type="button" data-load-all>Retry remaining pages</button>';
+    } finally {
+      if (allPagesJob === job) allPagesJob = null;
+    }
+  }
+
+  async function browse(view, kind, page, params, token) {
+    browseState = { kind, page, params, rows: [], pages: 1 };
+    detailState = null;
+    view.innerHTML = shell(kind, params);
+    const filtered = serviceFilter(kind, params);
+    if (kind === 'movie' || kind === 'tv') watch()?.mountHub(document.getElementById('movyServices'), { active: filtered?.service.slug || '', kind, title: 'Filter by streaming service' });
+    const { rows, pages, genres } = await fetchCatalogPage(kind, page, params);
     if (token !== version) return;
+    browseState = { kind, page, params, rows, pages };
     const genreSelect = document.getElementById('movyGenre');
     genreSelect.insertAdjacentHTML('beforeend', genres.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join(''));
-    genreSelect.value = genre;
+    genreSelect.value = params.get('genre') || '';
     genreSelect.closest('label').hidden = kind === '4k';
     const sortSelect = view.querySelector('[name="sort"]');
     if (sortSelect) sortSelect.value = params.get('sort') || 'popular';
-    document.getElementById('movyStatus').textContent = rows.length ? `${rows.length} titles · Page ${page} of ${pages}${kind === '4k' && query ? ' · Search filters this page' : ''}` : 'No titles found.';
+    document.getElementById('movyStatus').textContent = rows.length ? `${rows.length} titles · Page ${page} of ${pages}` : 'No titles found.';
     document.getElementById('movyStatus').classList.add('movy-count');
     document.getElementById('movyResults').innerHTML = rows.map(card).join('');
-    document.getElementById('movyPages').innerHTML = `${page > 1 ? `<a class="btn btn-more" href="${esc(link(kind, page - 1, params))}">Previous</a>` : ''}${page < pages ? `<a class="btn btn-play" href="${esc(link(kind, page + 1, params))}">Next</a>` : ''}`;
+    document.getElementById('movyPages').innerHTML = `${page > 1 ? `<a class="btn btn-more" href="${esc(link(kind, page - 1, params))}">Previous</a>` : ''}${page < pages ? `<a class="btn btn-play" href="${esc(link(kind, page + 1, params))}">Next</a><button class="btn btn-more" type="button" data-load-all>Load all pages (${pages - page} remaining)</button><button class="btn btn-more" type="button" data-cancel-load hidden>Stop</button>` : ''}`;
   }
 
   async function detail(view, kind, id, token) {
@@ -302,6 +351,16 @@
     if (e.target.id === 'movySeason' && detailState) season(Number(e.target.value), detailState);
   });
   document.addEventListener('click', async e => {
+    const loadAll = e.target.closest('[data-load-all]');
+    if (loadAll && browseState) {
+      const { kind, page, params, rows, pages } = browseState;
+      loadRemainingPages(kind, page, pages, params, version, rows);
+      return;
+    }
+    if (e.target.closest('[data-cancel-load]') && allPagesJob) {
+      allPagesJob.cancelled = true;
+      return;
+    }
     if (e.target.closest('#movyRetry')) hooks?.retry();
     if (e.target.closest('[data-movy-browser-home]')) { window.StreamBoxMovyBrowser?.open(); return; }
     const browser = e.target.closest('[data-movy-browser]');
