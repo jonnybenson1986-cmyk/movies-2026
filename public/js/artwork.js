@@ -3,7 +3,6 @@
 (() => {
   'use strict';
   const STORE = 'sb:art-v1', LIMIT = 6000, IMG = 'https://image.tmdb.org/t/p/', CONCURRENCY = 6;
-  // TMDB "API Key (v3)": a read-only key for public movie data. Anyone who can load the app can see it.
   // TMDB credentials are kept server-side by /api/tmdb; no browser key is required.
   const read = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
   let cache = read(), dirty = false, active = 0;
@@ -45,22 +44,28 @@
 
   async function fetchArt(type, id) {
     const k = `${type}:${id}`;
-    const apiKey = key();
-    if (!apiKey) return null;
-    try {
+    for (let attempt = 0; attempt < 2; attempt++) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 8000);
-      let res;
-      try { res = await fetch(`/api/tmdb?path=${encodeURIComponent(type + '/' + id)}`, { signal: controller.signal, credentials: 'same-origin', headers: { accept: 'application/json' } }); }
-      finally { clearTimeout(timer); }
-      if (res.status === 404) cache[k] = 0;
-      else if (res.ok) { const j = await res.json(); cache[k] = { p: j.poster_path || '', b: j.backdrop_path || '' }; }
-      else return null;   // rate limit, bad key, server error: try again later, don't remember it
-      dirty = true;
-      return cache[k];
-    } catch { return null; }
+      try {
+        const res = await fetch(`/api/tmdb?path=${encodeURIComponent(type + '/' + id)}`, {
+          signal: controller.signal, credentials: 'same-origin', headers: { accept: 'application/json' },
+        });
+        if (res.status === 404) { cache[k] = 0; dirty = true; return cache[k]; }
+        if (res.ok) {
+          const data = await res.json();
+          cache[k] = { p: data.poster_path || '', b: data.backdrop_path || '' };
+          dirty = true;
+          return cache[k];
+        }
+        if (attempt === 1 || (res.status !== 429 && res.status < 500)) return null;
+      } catch (error) {
+        if (attempt === 1) return null;
+      } finally { clearTimeout(timer); }
+      await new Promise(resolve => setTimeout(resolve, 350));
+    }
+    return null;
   }
-
   function pump() {
     while (active < CONCURRENCY && queue.length) {
       const k = queue.shift(); const [type, id] = k.split(':');
