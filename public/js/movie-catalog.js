@@ -93,7 +93,7 @@
           return await response.json();
         } catch (error) {
           lastError = error;
-          const transient = error.name === 'AbortError' || error instanceof TypeError || !error.status || error.status === 429 || error.status >= 500;
+          const transient = error.name === 'AbortError' || error instanceof TypeError || error.status === 429 || error.status >= 500;
           if (attempt === 0 && transient) await new Promise(resolve => setTimeout(resolve, 350));
           else throw error;
         } finally { clearTimeout(timeout); }
