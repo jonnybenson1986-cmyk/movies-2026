@@ -1560,8 +1560,7 @@
         <label><input type="checkbox" id="optAutoSkip" ${settings.autoSkip ? 'checked' : ''}> When a channel won’t load, go to the next one by itself</label>
         <button class="btn btn-more" data-act="resetbad" style="font-size:13px;padding:6px 12px">Show hidden channels again (${Object.keys(bad).length})</button>
         <h3>Artwork for movies &amp; series</h3>
-        <p style="color:var(--muted)">${artworkKey() ? `Using your own TMDB key (ends …${esc(artworkKey().slice(-4))}), stored only on this device.` : 'Artwork is on, using the key built into StreamBox. You can use your own TMDB API key instead (themoviedb.org → Settings → API).'}</p>
-        <div class="form-row"><input type="text" id="artInput" placeholder="Your own TMDB API key (optional)" autocomplete="off" spellcheck="false"><button class="btn btn-red" data-act="saveart" style="padding:8px 16px">Save</button>${artworkKey() ? '<button class="btn btn-more" data-act="clearart" style="padding:8px 16px">Use built-in key</button>' : ''}</div>
+        <p style="color:var(--muted)">Movie and series artwork is delivered through StreamBox’s secure server connection. No API key is needed or stored on this device. TMDB credentials are managed privately in the Netlify site settings.</p>
         <p style="color:#777;font-size:12px;margin-top:8px">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
         <h3>Playlists (M3U)</h3>
         <p style="color:var(--muted)">Add any M3U/M3U8 playlist URL. It must be https and allow cross-origin requests.</p>
@@ -1588,14 +1587,6 @@
         <p style="margin-top:8px"><b>iPhone / iPad:</b> open in Safari → Share → <i>Add to Home Screen</i>.<br><b>Android:</b> the app above, or open in Chrome → ⋮ menu → <i>Install app</i>.<br><b>Windows / Mac:</b> open in Chrome or Edge → install icon in the address bar.</p>
       </div>`);
     renderPasskeys();
-  }
-
-  const artworkKey = () => (/^[a-f0-9]{32}$/i.test(settings.tmdbKey || '') ? settings.tmdbKey : '');
-  function saveArtworkKey(key) {
-    if (!/^[a-f0-9]{32}$/i.test(key)) { toast(key.startsWith('eyJ') ? 'That’s a v4 token. Use the 32-character “API Key” (v3).' : 'TMDB API keys are 32 characters long.'); return; }
-    settings.tmdbKey = key; saveSettings();
-    window.StreamBoxArt?.reload();
-    closeModal(); toast('Artwork on'); route();
   }
 
   async function saveProxy(url, token) {
@@ -1697,8 +1688,6 @@
       else if (a === 'pkremove') { act.disabled = true; window.StreamBoxPasskey.remove(act.dataset.id).then(() => { toast('Removed'); renderPasskeys(); }).catch(e => { toast(e.message); act.disabled = false; }); }
       else if (a === 'pklater') closeModal();
       else if (a === 'signout') { toast('Signing out…'); Promise.resolve(window.StreamBoxAccount?.flush()).finally(() => { location.href = '/__gate/logout'; }); }
-      else if (a === 'saveart') saveArtworkKey($('#artInput').value.trim());
-      else if (a === 'clearart') { settings.tmdbKey = ''; saveSettings(); window.StreamBoxArt?.reload(); toast('Using the built-in key'); route(); showSettings(); }
       else if (a === 'movysetup' && current?.catalog === 'movy') {
         window.StreamBoxMovySetup?.open({ record: current, season: Number.isInteger(current.season) ? current.season : 1, episode: Number.isInteger(current.episode) ? current.episode : 1 });
       }

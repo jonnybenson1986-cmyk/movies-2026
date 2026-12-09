@@ -69,8 +69,14 @@
   }
 
   function render(view, id) {
-    if (failed || !collections.length) {
-      view.innerHTML = '<div class="page"><div class="page-head"><h1>Movies</h1></div><div class="empty">Couldn’t load movies. Please reload to try again.</div></div>';
+    if (!collections.length) {
+      const status = updates.status;
+      const message = failed || status.phase === 'failed'
+        ? 'The movie catalogue could not be reached. Your saved catalogue will remain available when the connection returns.'
+        : 'Loading your saved movie catalogue…';
+      view.innerHTML = `<div class="page"><div class="page-head"><h1>Movies</h1></div>
+        <div class="empty" role="status" aria-live="polite">${esc(message)}
+        <button class="btn btn-more" type="button" data-movies-retry>Try again</button></div></div>`;
       return;
     }
     const c = id && collections.find(c => c.id === id);
@@ -96,6 +102,13 @@
         <div class="row-track-wrap"><div class="row-track">${c.movies.slice(0, 40).map(card).join('')}</div></div></section>`).join('')}
       ${window.StreamBoxArt?.enabled() ? '<p class="attrib">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>' : ''}</div>`;
   }
+
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-movies-retry]')) {
+      failed = false;
+      updates.refresh({ force: true }).catch(error => console.warn('Movie catalogue retry failed:', error.message));
+    }
+  });
 
   window.StreamBoxMovies = { ready, card, detail, render, sources, url, restore, updates, get newMovies() { return collections.find(c => c.id === 'new')?.movies || []; }, get all() { return all; } };
 })();
