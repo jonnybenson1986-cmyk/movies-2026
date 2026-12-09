@@ -64,7 +64,7 @@ test('not-found artwork is remembered while temporary failures can be retried', 
   assert.equal(missing.fetched.length, 1);
   const rateLimited = harness({ response: { ok: false, status: 429, json: async () => ({}) } });
   rateLimited.card(9); rateLimited.art.reload(); await settle(); rateLimited.art.reload(); await settle();
-  assert.equal(rateLimited.fetched.length, 2);
+  assert.equal(rateLimited.fetched.length, 4, 'two attempts on each artwork refresh');
 });
 
 test('shared TMDB client forwards catalogue parameters to the same-origin proxy', async () => {
