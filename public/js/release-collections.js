@@ -66,7 +66,7 @@
     const type = tv ? 'tv' : 'movie';
     const date = item.releaseDate || '';
     const meta = [date, item.vote ? '★ ' + item.vote.toFixed(1) : ''].filter(Boolean).join(' · ');
-    return `<a class="card apple poster movie-card" href="#movy/detail/${type}/${esc(item.id)}" data-art-id="${esc(item.id)}" data-art-type="${type}" aria-label="Open ${esc(item.name)} in Movy">
+    return `<a class="card apple poster movie-card" href="#movy/detail/${type}/${esc(item.id)}" data-art-id="${esc(item.id)}" data-art-type="${type}" aria-label="Open ${esc(item.name)} in Streaming">
       <span class="art"><span class="badge">${tv ? 'SERIES' : 'MOVIE'}</span><span class="art-year">${esc(date || item.year)}</span><span class="art-title">${esc(item.name)}</span></span>
       <span class="caption"><span class="name">${esc(item.name)}</span><span class="meta">${esc(meta)}</span></span></a>`;
   }

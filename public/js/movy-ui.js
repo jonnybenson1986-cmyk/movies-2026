@@ -1,4 +1,4 @@
-/* Movy's public catalogs, rendered with StreamBox controls and no upstream page scripts. */
+/* Streaming catalog, rendered with StreamBox controls and no upstream page scripts. */
 (() => {
   'use strict';
   const DB = 'https://db.wecollege.net/3';
@@ -57,7 +57,7 @@
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
       let data;
-      // The legacy Movy catalogue host has become unreliable. Use StreamBox's
+      // The legacy Streaming catalogue host has become unreliable. Use StreamBox's
       // shared TMDB client for its compatible movie/TV endpoints instead.
       if (url.startsWith(DB + '/')) {
         const parsed = new URL(url);
@@ -90,7 +90,7 @@
       overview: String(raw.overview || raw.synopsis || '').slice(0, 4000),
       year: String(raw.release_date || raw.first_air_date || raw.year || '').slice(0, 4),
       vote: Math.round((Number(raw.vote_average || raw.rating || raw.malScore || raw.vote) || 0) * 10) / 10,
-      cat: kinds[kind], source: 'Movy', collection: kinds[kind],
+      cat: kinds[kind], source: 'Streaming', collection: kinds[kind],
       ...(/^[1-9]\d{0,9}$/.test(String(raw.embedId || '')) ? { embedId: Number(raw.embedId) } : {}),
       url: 'https://www.movy.sx/' + (kind === 'anime' ? 'anime' : kind) + '/' + id,
     };
@@ -104,7 +104,7 @@
     return entries.get(saved.key) || item(saved.mediaType, { ...saved, title: saved.name, overview: saved.overview });
   }
   function card(m) {
-    return window.StreamBoxMovies.card(m).replace('>MOVIE</span>', '>' + esc(kinds[m.mediaType] || 'Movy') + '</span>');
+    return window.StreamBoxMovies.card(m).replace('>MOVIE</span>', '>' + esc(kinds[m.mediaType] || 'Streaming') + '</span>');
   }
   function link(kind, page = 1, params = new URLSearchParams()) {
     return `#movy/${kind}/${page}${params.size ? '?' + params.toString() : ''}`;
@@ -118,7 +118,7 @@
       return p;
     };
     const filtered = serviceFilter(kind, params);
-    return `<div class="page"><div class="page-head"><h1>Movy · ${esc(kinds[kind])}</h1></div>
+    return `<div class="page"><div class="page-head"><h1>Streaming · ${esc(kinds[kind])}</h1></div>
       <div class="chips">${Object.entries(kinds).map(([k, label]) => `<a class="chip ${kind === k ? 'active' : ''}" href="${esc(link(k, 1, keep(k)))}">${label}</a>`).join('')}</div>
       ${(kind === 'movie' || kind === 'tv') && watch() ? `<section class="row watch-hub compact" data-watch-hub id="movyServices"></section>${filtered ? watch().filterBanner(params, kind, link) : ''}` : ''}
       <p class="movie-note movy-downloads">Watch inside the app: the Browser box plays Movy and provider sites directly. For protected playback with automatic source fallback, set up the Chrome/Edge helper — automatically.
@@ -286,7 +286,7 @@
       }
     } catch (e) {
       if (token === version) view.innerHTML = '<div class="page"><div class="page-head"><h1>Movy</h1></div><div class="empty">Couldn’t load this catalog. <button class="btn btn-more" id="movyRetry">Try again</button></div></div>';
-      console.warn('Movy catalog', e.message);
+      console.warn('Streaming catalog', e.message);
     }
   }
   document.addEventListener('submit', e => {
