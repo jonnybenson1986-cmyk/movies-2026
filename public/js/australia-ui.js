@@ -49,7 +49,7 @@
     const parts = query.split('/');
     const wanted = parts[1] ? decodeURIComponent(parts.slice(1).join('/')).toLowerCase() : '';
     const all = streams.filter(s => s.type === 'live' && s.cc === 'au' && !s.dead && !s.isPlaylist &&
-      /^https?:\\/\\//.test(s.url || ''));
+      /^https?:\/\//.test(s.url || ''));
     const counts = all.reduce((out, channel) => {
       const cat = channel.cat || 'Entertainment';
       out[cat] = (out[cat] || 0) + 1;
