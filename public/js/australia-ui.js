@@ -43,9 +43,40 @@
     </div>`;
   }
 
+  // The deploy-time iptv-org build already supplies the Australian live streams in channels.json.
+  // This tab exposes those actual stream entries directly instead of showing only the separate OzTiVo guide IDs.
+  function renderIptvOrg(view, query, streams, card) {
+    const parts = query.split('/');
+    const wanted = parts[1] ? decodeURIComponent(parts.slice(1).join('/')).toLowerCase() : '';
+    const all = streams.filter(s => s.type === 'live' && s.cc === 'au' && !s.dead && !s.isPlaylist &&
+      /^https?:\/\//.test(s.url || ''));
+    const counts = all.reduce((out, channel) => {
+      const cat = channel.cat || 'Entertainment';
+      out[cat] = (out[cat] || 0) + 1;
+      return out;
+    }, {});
+    const categories = ['Sports', 'News', 'Movies', 'Comedy & Series', 'Kids', 'Documentary', 'Music', 'Lifestyle', 'Religious', 'Entertainment']
+      .filter(cat => counts[cat]);
+    const active = categories.find(cat => cat.toLowerCase() === wanted) || '';
+    const rows = active ? all.filter(channel => (channel.cat || 'Entertainment') === active) : all;
+    view.innerHTML = `<div class="page">
+      <div class="page-head"><h1>🇦🇺 Australia · IPTV-org</h1><span class="count">${rows.length} live streams</span></div>
+      <p class="australia-note">Australian channels from the built-in iptv-org playlist. StreamBox refreshes this catalogue during deployment. Availability depends on the broadcaster, location and stream status; some channels may be geo-restricted or temporarily offline. This is a free/public channel directory, not a Foxtel or Kayo subscription feed.</p>
+      <div class="chips"><a class="chip" href="#australia">OzTiVo guide directory</a><a class="chip active" href="#australia/iptv-org">IPTV-org live streams · ${all.length}</a><a class="chip" href="#australia/paytv">Foxtel &amp; Kayo listings · ${payCount()}</a><a class="chip" href="#guide">TV Guide</a></div>
+      <div class="chips"><a class="chip ${!active ? 'active' : ''}" href="#australia/iptv-org">All · ${all.length}</a>${categories.map(cat => `<a class="chip ${cat === active ? 'active' : ''}" href="#australia/iptv-org/${encodeURIComponent(cat)}">${esc(cat)} · ${counts[cat]}</a>`).join('')}</div>
+      <div class="grid australia-grid">${rows.map(card).join('')}</div>
+      ${rows.length ? '' : '<div class="empty">No Australian streams are currently listed in this category.</div>'}
+      <p class="movie-note">Source: <a href="https://github.com/iptv-org/iptv" target="_blank" rel="noopener noreferrer">iptv-org/iptv</a>. Channel listings and stream availability can change between deployments.</p>
+    </div>`;
+  }
+
   function render(view, query, { streams, card }) {
     if (!catalog) {
       view.innerHTML = '<div class="page"><div class="empty">Couldn’t load Australian channels. Please reload to try again.</div></div>';
+      return;
+    }
+    if (query.trim().toLowerCase().startsWith('iptv-org')) {
+      renderIptvOrg(view, query.trim(), streams, card);
       return;
     }
     if (query.trim().toLowerCase().startsWith('paytv') && window.StreamBoxPayTV) {
@@ -56,7 +87,7 @@
     const rows = catalog.channels.filter(c => [c.name, c.siteId, c.guideId].some(s => s.toLowerCase().includes(term)));
     view.innerHTML = `<div class="page"><div class="page-head"><h1>Australia</h1><span class="count">${rows.length} of ${catalog.channels.length} channels</span></div>
       <p class="australia-note">All channel entries from OzTiVo’s guide configuration, including regional and older names. This file supplies guide IDs, not video streams or programme schedules. Add a playlist in Settings with matching guide IDs to connect streams.</p>
-      <div class="chips"><a class="chip active" href="#australia">Free to air · ${catalog.channels.length}</a><a class="chip" href="#australia/paytv">Pay TV · ${payCount()}</a><a class="chip" href="#live">All Live TV</a><a class="chip" href="/data/australia.json" download>Download channel directory</a><button class="chip" data-act="opensettings">Add a playlist</button></div>
+      <div class="chips"><a class="chip active" href="#australia">OzTiVo guide · ${catalog.channels.length}</a><a class="chip chip-accent" href="#australia/iptv-org">IPTV-org live streams</a><a class="chip" href="#australia/paytv">Pay TV · ${payCount()}</a><a class="chip" href="#live">All Live TV</a><a class="chip" href="/data/australia.json" download>Download channel directory</a><button class="chip" data-act="opensettings">Add a playlist</button></div>
       <form id="australiaFilters" class="movy-filters"><label>Find a channel <input name="query" maxlength="150" value="${esc(query)}" placeholder="Name, region or guide ID"></label><button class="btn btn-play" type="submit">Search</button></form>
       <div class="grid australia-grid">${rows.map(entry => {
         const matches = matchingStreams(entry, streams);
