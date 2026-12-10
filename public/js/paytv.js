@@ -82,6 +82,7 @@
         <a class="chip ${active || kayoOnly || featuredOnly ? '' : 'active'}" href="#paytv">All · ${count()}</a>
         <a class="chip chip-accent ${featuredOnly ? 'active' : ''}" href="#paytv/featured">Featured Foxtel · ${featured.length}</a>
         <a class="chip chip-accent ${kayoOnly ? 'active' : ''}" href="#paytv/kayo">🏉 Kayo · ${kayo}</a>
+        <a class="chip chip-accent" href="#paytv-astro">📡 Astro · Malaysia</a>
         ${CATS.filter(c => list().some(x => x.cat === c)).map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#paytv/${encodeURIComponent(c)}">${esc(c)} · ${list().filter(x => x.cat === c).length}</a>`).join('')}
         <a class="chip chip-accent" href="#australia">Australia · free-to-air</a>
       </div>
