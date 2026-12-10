@@ -1,4 +1,4 @@
-/* Generated from js/app.js (sha 172943b95ef2fa06) by scripts/build-legacy-js.mjs for older TV browsers. Do not edit. */
+/* Generated from js/app.js (sha 7e9d5f1a8e2cfb0f) by scripts/build-legacy-js.mjs for older TV browsers. Do not edit. */
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -91,6 +91,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     let channels = []; // live channels (bundled + user playlists)
     let channelsReady = null; // promise
     let vlcList = { name: 'streambox', items: [] }; // channels on the current page, for "Play this list in VLC"
+    let paytvAstro = null; // the Astro (Malaysia) pay TV directory, /data/paytv-astro.json
     // ---------------------------------------------------------------- helpers
     const $ = sel => document.querySelector(sel);
     const esc = s => String(s !== null && s !== void 0 ? s : '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -229,6 +230,8 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
             noCors: !!raw.nc, // live, but its server sends no CORS header (browsers can't read it)
             dead: !!raw.dd, // manifest answered 404/410 when probed
             payTv: raw.fx || 0, // its Foxtel channel number, for the channels in "Pay TV Australia"
+            astro: raw.ax || 0, // its Astro (Malaysia) channel number, for the channels in "Pay TV Astro"
+            ck: raw.ck || '', // clearkey licence an Astro Go stream needs (VLC/Kodi export only)
             freeIntl: !!raw.fi, // curated free international broadcaster feeds
         };
     }
@@ -284,6 +287,19 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
             });
             // Featured sports first so they lead the Sports row
             add(SKY_RACING.map((s, i) => ({ n: s.name, u: s.url, c: 'Sports', q: 'HD', s: 'SKY Racing', v: 1, t: s.id, cc: 'au', fx: 526 + i })), 'sky'); // Foxtel 526, 527
+            // Astro (Malaysia) pay TV: the channels with an Astro Go stream (public/data/paytv-astro.json, built from the
+            // faizalrozihan/astro-go playlist). Subscription-only ones stay off the player lists; the Pay TV Astro page shows them.
+            try {
+                const res = yield fetch('/data/paytv-astro.json');
+                const astro = yield res.json();
+                if (astro.country !== 'Malaysia' || !Array.isArray(astro.channels))
+                    throw new Error('invalid paytv-astro.json');
+                paytvAstro = astro;
+                add(astro.channels.filter(c => c.url).map(c => ({ n: c.name, u: c.url, c: c.cat, s: 'Astro', l: c.logo, t: c.guide || c.tvg, ck: c.ck, cc: 'my', ax: c.num })), 'astro');
+            }
+            catch (e) {
+                console.warn('paytv-astro failed', e);
+            }
             try {
                 const res = yield fetch('/data/channels.json');
                 add(yield res.json(), 'xspf');
@@ -610,7 +626,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         }
         const ok = isPlayable(item);
         const nowOn = (_a = guideFor(item)) === null || _a === void 0 ? void 0 : _a.now;
-        const meta = nowOn ? `Now: ${nowOn.title}` : ([item.payTv ? `Foxtel ${item.payTv}` : '', item.source, item.quality].filter(Boolean).join(' · ') || item.cat);
+        const meta = nowOn ? `Now: ${nowOn.title}` : ([item.astro ? `Astro ${item.astro}` : '', item.payTv ? `Foxtel ${item.payTv}` : '', item.source, item.quality].filter(Boolean).join(' · ') || item.cat);
         return `<button class="card apple" data-key="${esc(item.key)}" aria-label="${esc(item.name)}">
       <span class="art" style="--tile:${tileColor(item.name)}">
         ${item.logo ? `<span class="plate">${logoImg(item.logo, 320, 180)}</span>` : ''}
@@ -882,6 +898,40 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         mountGrid($('#gridMount'), list);
         loadPayTvGuide();
     }
+    // ---------------------------------------------------------------- Pay TV Astro (Malaysia)
+    // Astro's subscription channels from the faizalrozihan/astro-go playlist (public/data/paytv-astro.json): the ones
+    // with an Astro Go stream play here, the rest are listed as subscription-only. The guide comes from
+    // /api/astro-guide, which trims the XMLTV file published with that playlist to just these channels.
+    let astroGuide = null;
+    function loadAstroGuide() {
+        const ids = (paytvAstro === null || paytvAstro === void 0 ? void 0 : paytvAstro.guideIds) || [];
+        if (astroGuide || !ids.length)
+            return astroGuide;
+        astroGuide = loadGuide('/api/astro-guide?ids=' + ids.slice(0, 80).join(','))
+            .then(() => { patchGuide(); if (location.hash.startsWith('#paytv-astro') && player.hidden)
+            route(); })
+            .catch(e => { console.warn('Astro guide failed', e); astroGuide = null; });
+        return astroGuide;
+    }
+    function renderPayTvAstro() {
+        if (!paytvAstro) {
+            view.innerHTML = '<div class="page"><div class="empty">Couldn’t load the Astro channel directory. Please reload to try again.</div></div>';
+            return;
+        }
+        const withStream = channels.filter(c => c.astro).sort((a, b) => a.astro - b.astro);
+        const only = paytvAstro.channels.filter(c => !c.url);
+        vlcList = { name: 'streambox-pay-tv-astro', items: withStream };
+        view.innerHTML = `<div class="page">
+      <div class="page-head"><h1>📡 Pay TV Astro</h1><span class="count">${paytvAstro.counts.channels} channels</span>
+        <a class="btn btn-more page-btn" href="#countries">All countries</a>
+        ${withStream.length ? '<button class="btn btn-more" data-act="vlcpl" style="font-size:13px;padding:7px 14px">Play in VLC</button>' : ''}</div>
+      <p class="fav-note">Astro’s subscription channels in Malaysia — movies, sports, documentaries, news and kids — with their Astro channel numbers and the Astro Go streams from the <a href="https://github.com/faizalrozihan/astro-go" target="_blank" rel="noopener noreferrer">astro-go playlist</a>. The streams are Astro’s own, DRM-protected and geo-locked to Malaysia, so they are most reliable inside Malaysia; the VLC export includes the key lines Kodi needs. The programme guide loads in the background from <a href="/api/astro-guide" target="_blank" rel="noopener noreferrer">/api/astro-guide</a>. Channels without a stream are listed below.</p>
+      <div id="gridMount"></div>
+      ${only.length ? `<div class="row-head" style="margin:26px 0 8px"><h2>Subscription only · no stream</h2></div><div class="paytv-list">${only.map(c => `<div class="paytv-channel"><span class="paytv-num">${c.num}</span><div class="paytv-body"><h3>${esc(c.name)}</h3><p>${esc(c.cat)}${c.note ? ` · ${esc(c.note)}` : ''}</p></div></div>`).join('')}</div>` : ''}
+    </div>`;
+        mountGrid($('#gridMount'), withStream);
+        loadAstroGuide();
+    }
     function renderFavourites() {
         const list = favourites();
         vlcList = { name: 'streambox-favourites', items: list };
@@ -936,7 +986,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
             movy.cancel();
             const [name, ...rest] = decodeURIComponent(location.hash.slice(1) || 'home').split('/');
             const arg = rest.join('/');
-            const navName = name === 'country' || name === 'countries' || name === 'guide' || name === 'favourites' || name === 'paytv' || name === 'paytv-live' ? 'live' : name === 'classics' ? 'movies' : name; // Live TV opens the country list
+            const navName = name === 'country' || name === 'countries' || name === 'guide' || name === 'favourites' || name === 'paytv' || name === 'paytv-live' || name === 'paytv-astro' ? 'live' : name === 'classics' ? 'movies' : name; // Live TV opens the country list
             document.querySelectorAll('[data-route]').forEach(a => a.classList.toggle('active', a.dataset.route === navName));
             yield Promise.all([channelsReady, movies.ready, window.StreamBoxAustralia.ready]);
             if (version !== routeVersion)
@@ -964,6 +1014,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
                     break;
                 case 'paytv-live':
                     renderPayTvLive();
+                    break;
+                case 'paytv-astro':
+                    renderPayTvAstro();
                     break;
                 case 'guide':
                     renderGuide(arg);
@@ -1038,7 +1091,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     const vlcDeepLink = url => (IS_ANDROID ? vlcLinks(url).android : IS_IOS ? vlcLinks(url).ios : '');
     function buildM3U(list) {
         return '#EXTM3U\n' + list.map(c => [
-            `#EXTINF:-1 group-title="${oneLine(c.cat).replace(/"/g, "'")}",${oneLine(c.name)}`,
+            `#EXTINF:-1${c.tvgId ? ` tvg-id="${oneLine(c.tvgId)}"` : ''} group-title="${oneLine(c.cat).replace(/"/g, "'")}",${oneLine(c.name)}`,
+            c.ck && '#KODIPROP:inputstream.adaptive.license_type=clearkey',
+            c.ck && `#KODIPROP:inputstream.adaptive.license_key=${oneLine(c.ck)}`,
             c.ua && `#EXTVLCOPT:http-user-agent=${oneLine(c.ua)}`,
             c.rf && `#EXTVLCOPT:http-referrer=${oneLine(c.rf)}`,
             oneLine(c.url),

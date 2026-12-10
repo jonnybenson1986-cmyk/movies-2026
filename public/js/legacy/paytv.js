@@ -1,4 +1,4 @@
-/* Generated from js/paytv.js (sha 7eee1712940a42b0) by scripts/build-legacy-js.mjs for older TV browsers. Do not edit. */
+/* Generated from js/paytv.js (sha 35fc8709222879c7) by scripts/build-legacy-js.mjs for older TV browsers. Do not edit. */
 /* Australian pay TV directory: every Foxtel channel number and the Kayo live channels, each pointing at the
    provider's own app or website. StreamBox stores no stream addresses for these channels: a subscription is the only
    way to watch them, so the buttons open Foxtel, Kayo, BINGE, Stan Sport, Fetch or beIN rather than a player. */
@@ -81,6 +81,7 @@
         <a class="chip ${active || kayoOnly || featuredOnly ? '' : 'active'}" href="#paytv">All · ${count()}</a>
         <a class="chip chip-accent ${featuredOnly ? 'active' : ''}" href="#paytv/featured">Featured Foxtel · ${featured.length}</a>
         <a class="chip chip-accent ${kayoOnly ? 'active' : ''}" href="#paytv/kayo">🏉 Kayo · ${kayo}</a>
+        <a class="chip chip-accent" href="#paytv-astro">📡 Astro · Malaysia</a>
         ${CATS.filter(c => list().some(x => x.cat === c)).map(c => `<a class="chip ${c === active ? 'active' : ''}" href="#paytv/${encodeURIComponent(c)}">${esc(c)} · ${list().filter(x => x.cat === c).length}</a>`).join('')}
         <a class="chip chip-accent" href="#australia">Australia · free-to-air</a>
       </div>
