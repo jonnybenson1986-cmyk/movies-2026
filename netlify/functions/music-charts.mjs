@@ -63,7 +63,13 @@ export function combine(lists, limit = 100) {
 }
 
 const json = (body, status = 200, maxAge = 3600) => new Response(JSON.stringify(body), {
-  status, headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${maxAge}` },
+  status, headers: {
+    'content-type': 'application/json',
+    'cache-control': `public, max-age=${maxAge}`,
+    // Serve repeats from Netlify's edge cache so the charts are built at most once per hour instead of on every
+    // visit. Errors (maxAge 0) are never cached, so a transient upstream failure doesn't stick.
+    'netlify-cdn-cache-control': maxAge ? `public, durable, s-maxage=${maxAge}, stale-while-revalidate=86400` : 'no-store',
+  },
 });
 
 export function createHandler(fetcher = fetch) {

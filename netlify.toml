@@ -4,6 +4,10 @@
 [build]
   publish = "public"
   command = "node scripts/build-channels.mjs --fetch && node scripts/build-paytv.mjs && node scripts/build-paytv-astro.mjs && node scripts/build-legacy-js.mjs && node scripts/build-legacy-css.mjs --write && node scripts/version-assets.mjs --write"
+  # Skip the build (and its channel-list --fetch) when a commit changes nothing that affects the published site —
+  # e.g. docs, the Android app (built separately by .github/workflows/android.yml) or tests. Exit 0 = skip, non-zero
+  # = build; an empty CACHED_COMMIT_REF (first deploy) errors and so builds. Saves build minutes and egress.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- public scripts playlists channel-sources netlify netlify.toml package.json package-lock.json"
 
 [build.environment]
   NODE_VERSION = "20"
@@ -16,7 +20,10 @@
 [[headers]]
   for = "/data/*"
   [headers.values]
-    Cache-Control = "public, max-age=3600"
+    # The channel/movie lists are large and change at most once per deploy. Keep them fresh for an hour, then let
+    # browsers show the saved copy instantly while revalidating in the background, so repeat visits don't re-download
+    # several MB. (The installed app also serves these from its service-worker cache.)
+    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
 
 # Scripts and styles: browsers reuse their copy for 5 minutes, and after that show it straight away while checking for
 # a newer one in the background. index.html points at fingerprinted addresses (scripts/version-assets.mjs), so a deploy

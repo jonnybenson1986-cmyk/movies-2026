@@ -31,7 +31,13 @@ export function pickArt(results, artist, album) {
 }
 
 const json = (body, status = 200, maxAge = 604800) => new Response(JSON.stringify(body), {
-  status, headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${maxAge}` },
+  status, headers: {
+    'content-type': 'application/json',
+    'cache-control': `public, max-age=${maxAge}`,
+    // Artwork for a given artist+album never changes, so let Netlify's edge serve repeats instead of re-running the
+    // iTunes search for every visitor. Errors (maxAge 0) stay uncached.
+    'netlify-cdn-cache-control': maxAge ? `public, durable, s-maxage=${maxAge}, stale-while-revalidate=86400` : 'no-store',
+  },
 });
 
 export function createHandler(fetcher = fetch) {
